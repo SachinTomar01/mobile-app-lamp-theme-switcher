@@ -79,6 +79,11 @@ final class LampPhysicsEngine {
     var swayX: Double = 0
     var swayVelX: Double = 0
 
+    // Gyroscope & gravity tilt input (normalized -1..+1, rad/s)
+    private var deviceTiltX: Double = 0
+    private var smoothedTiltX: Double = 0
+    private var deviceGyroZ: Double = 0
+
     // Aimable shade rotational state
     var baseShadeAngle: Double = defaultShadeAngle
     var shadeAngleVel: Double = 0
@@ -177,6 +182,11 @@ final class LampPhysicsEngine {
         swayVelX += 26.0
     }
 
+    func updateDeviceMotion(tiltX: Double, gyroZ: Double) {
+        deviceTiltX = min(max(tiltX, -1.0), 1.0)
+        deviceGyroZ = min(max(gyroZ, -6.0), 6.0)
+    }
+
     func step(
         timestamp: TimeInterval,
         size: CGSize,
@@ -201,7 +211,14 @@ final class LampPhysicsEngine {
         }
         lastKnownDarkMode = isDarkMode
 
-        // 1. Pull-Cord Vertical & Lateral Spring Physics
+        // Smooth device gravity tilt & decay gyro impulse
+        let tiltSmooth = 1.0 - exp(-12.0 * dt)
+        smoothedTiltX += (deviceTiltX - smoothedTiltX) * tiltSmooth
+        deviceGyroZ *= exp(-8.0 * dt)
+        let effectiveTiltX = abs(smoothedTiltX) < 0.025 ? 0.0 : smoothedTiltX
+        let gyroTargetSwayX = min(max(effectiveTiltX * Self.maxSwayX * 1.15, -Self.maxSwayX), Self.maxSwayX)
+
+        // 1. Pull-Cord Vertical & Lateral Spring Physics (with Gyro/Gravity Pendulum Target)
         if dragMode != .cord {
             let forceY = -Self.springKY * pullY - Self.dampingY * pullVelY
             pullVelY += forceY * dt
@@ -211,11 +228,12 @@ final class LampPhysicsEngine {
                 pullVelY = 0
             }
 
-            let forceX = -Self.springKX * swayX - Self.dampingX * swayVelX
+            let gyroForceX = deviceGyroZ * 42.0
+            let forceX = -Self.springKX * (swayX - gyroTargetSwayX) - Self.dampingX * swayVelX + gyroForceX
             swayVelX += forceX * dt
-            swayX += swayVelX * dt
-            if abs(swayX) < 0.04 && abs(swayVelX) < 0.04 {
-                swayX = 0
+            swayX = min(max(swayX + swayVelX * dt, -Self.maxSwayX), Self.maxSwayX)
+            if abs(swayX - gyroTargetSwayX) < 0.04 && abs(swayVelX) < 0.04 && abs(deviceGyroZ) < 0.02 {
+                swayX = gyroTargetSwayX
                 swayVelX = 0
             }
         }
@@ -337,7 +355,8 @@ final class LampPhysicsEngine {
         )
 
         let cordLength = 136.0 * sceneScale + pullY
-        let idleAmbientSway = sin(elapsedSeconds * 2.2) * (1.8 * sceneScale) * (1.0 - min(1.0, abs(pullRatio)))
+        let motionDamp = min(1.0, abs(pullRatio) + abs(effectiveTiltX) * 1.5)
+        let idleAmbientSway = sin(elapsedSeconds * 2.2) * (1.8 * sceneScale) * (1.0 - motionDamp)
         let totalSwayX = swayX + idleAmbientSway
 
         cordBottom = CGPoint(x: cordTop.x + totalSwayX, y: cordTop.y + cordLength)

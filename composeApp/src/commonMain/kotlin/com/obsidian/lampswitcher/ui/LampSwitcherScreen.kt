@@ -4,11 +4,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.obsidian.lampswitcher.haptics.HapticEvent
 import com.obsidian.lampswitcher.haptics.rememberPlatformHaptics
+import com.obsidian.lampswitcher.motion.rememberPlatformMotionSensor
 import com.obsidian.lampswitcher.state.LampInteractionCallbacks
 import com.obsidian.lampswitcher.state.LampPhysicsEngine
 import com.obsidian.lampswitcher.state.LampThemeStateHolder
@@ -31,7 +33,19 @@ fun LampSwitcherScreen(
     }
 
     val haptics = rememberPlatformHaptics()
+    val motionSensor = rememberPlatformMotionSensor()
     val engine = remember { LampPhysicsEngine(initialDarkMode = state.isDarkMode) }
+
+    DisposableEffect(motionSensor, engine) {
+        if (motionSensor.isSupported) {
+            motionSensor.start { tiltX, gyroZ ->
+                engine.updateDeviceMotion(tiltX, gyroZ)
+            }
+        }
+        onDispose {
+            motionSensor.stop()
+        }
+    }
 
     fun fireHaptic(event: HapticEvent, shakeStrength: Float) {
         if (!state.hapticsEnabled) return

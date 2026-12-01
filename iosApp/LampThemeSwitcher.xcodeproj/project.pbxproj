@@ -10,6 +10,7 @@
 		389136D375EA5ADBA2CF2B40 /* LampSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1063290CBD46FCAF9824424D /* LampSwitcherView.swift */; };
 		5B80D82DDCD4DF38FAD5EB57 /* LampThemeSwitcherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E12156399D230E39487D393 /* LampThemeSwitcherApp.swift */; };
 		66353FEC1336A7F9E8663FAF /* LampPhysicsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36BD78547C7DE65D12F42D /* LampPhysicsEngine.swift */; };
+		D3047FCF969A045F7AF7A2A1 /* PlatformMotionSensor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86FBCD3F11D84C43B505662 /* PlatformMotionSensor.swift */; };
 		E2A19EA716C2AC45BF47ADBD /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1317068C7BEDE1DD207F6EFD /* ThemeManager.swift */; };
 		ED4B671E085DDF12D6AD7481 /* ObsidianTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1F226245E33EECBFA99BC7 /* ObsidianTheme.swift */; };
 /* End PBXBuildFile section */
@@ -22,6 +23,7 @@
 		BC36BD78547C7DE65D12F42D /* LampPhysicsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampPhysicsEngine.swift; sourceTree = "<group>"; };
 		DA1F226245E33EECBFA99BC7 /* ObsidianTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianTheme.swift; sourceTree = "<group>"; };
 		EEC9D1177A7E0776E28BC761 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F86FBCD3F11D84C43B505662 /* PlatformMotionSensor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformMotionSensor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -33,6 +35,7 @@
 				1063290CBD46FCAF9824424D /* LampSwitcherView.swift */,
 				5E12156399D230E39487D393 /* LampThemeSwitcherApp.swift */,
 				DA1F226245E33EECBFA99BC7 /* ObsidianTheme.swift */,
+				F86FBCD3F11D84C43B505662 /* PlatformMotionSensor.swift */,
 				1317068C7BEDE1DD207F6EFD /* ThemeManager.swift */,
 			);
 			path = LampThemeSwitcher;
@@ -116,6 +119,7 @@
 				389136D375EA5ADBA2CF2B40 /* LampSwitcherView.swift in Sources */,
 				5B80D82DDCD4DF38FAD5EB57 /* LampThemeSwitcherApp.swift in Sources */,
 				ED4B671E085DDF12D6AD7481 /* ObsidianTheme.swift in Sources */,
+				D3047FCF969A045F7AF7A2A1 /* PlatformMotionSensor.swift in Sources */,
 				E2A19EA716C2AC45BF47ADBD /* ThemeManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

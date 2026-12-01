@@ -95,6 +95,11 @@ class LampPhysicsEngine(initialDarkMode: Boolean = true) {
     var swayX: Float = 0f
     var swayVelX: Float = 0f
 
+    // Gyroscope & gravity tilt input (normalized -1..+1, rad/s)
+    private var deviceTiltX: Float = 0f
+    private var smoothedTiltX: Float = 0f
+    private var deviceGyroZ: Float = 0f
+
     // Aimable shade rotational state
     var baseShadeAngle: Float = DEFAULT_SHADE_ANGLE
     var shadeAngleVel: Float = 0f
@@ -192,6 +197,11 @@ class LampPhysicsEngine(initialDarkMode: Boolean = true) {
         swayVelX += 26f
     }
 
+    fun updateDeviceMotion(tiltX: Float, gyroZ: Float) {
+        deviceTiltX = tiltX.coerceIn(-1f, 1f)
+        deviceGyroZ = gyroZ.coerceIn(-6f, 6f)
+    }
+
     fun step(
         dtRaw: Float,
         nowSeconds: Float,
@@ -212,7 +222,14 @@ class LampPhysicsEngine(initialDarkMode: Boolean = true) {
         }
         lastKnownDarkMode = isDarkMode
 
-        // 1. Pull-Cord Vertical & Lateral Spring Physics (exact prototype constants)
+        // Smooth device gravity tilt & decay gyro impulse
+        val tiltSmooth = 1f - exp(-12f * dt)
+        smoothedTiltX += (deviceTiltX - smoothedTiltX) * tiltSmooth
+        deviceGyroZ *= exp(-8f * dt)
+        val effectiveTiltX = if (abs(smoothedTiltX) < 0.025f) 0f else smoothedTiltX
+        val gyroTargetSwayX = (effectiveTiltX * MAX_SWAY_X * 1.15f).coerceIn(-MAX_SWAY_X, MAX_SWAY_X)
+
+        // 1. Pull-Cord Vertical & Lateral Spring Physics (with Gyro/Gravity Pendulum Target)
         if (dragMode != DragMode.CORD) {
             val forceY = -SPRING_K_Y * pullY - DAMPING_Y * pullVelY
             pullVelY += forceY * dt
@@ -222,11 +239,12 @@ class LampPhysicsEngine(initialDarkMode: Boolean = true) {
                 pullVelY = 0f
             }
 
-            val forceX = -SPRING_K_X * swayX - DAMPING_X * swayVelX
+            val gyroForceX = deviceGyroZ * 42f
+            val forceX = -SPRING_K_X * (swayX - gyroTargetSwayX) - DAMPING_X * swayVelX + gyroForceX
             swayVelX += forceX * dt
-            swayX += swayVelX * dt
-            if (abs(swayX) < 0.04f && abs(swayVelX) < 0.04f) {
-                swayX = 0f
+            swayX = (swayX + swayVelX * dt).coerceIn(-MAX_SWAY_X, MAX_SWAY_X)
+            if (abs(swayX - gyroTargetSwayX) < 0.04f && abs(swayVelX) < 0.04f && abs(deviceGyroZ) < 0.02f) {
+                swayX = gyroTargetSwayX
                 swayVelX = 0f
             }
         }
@@ -344,8 +362,9 @@ class LampPhysicsEngine(initialDarkMode: Boolean = true) {
         cordTopY = upperJointY + sinA * rimLocalX + cosA * rimLocalY
 
         val cordLength = 136f * sceneScale + pullY
+        val motionDamp = min(1f, abs(pullRatio) + abs(effectiveTiltX) * 1.5f)
         val idleAmbientSway =
-            sin(nowSeconds * 2.2f) * (1.8f * sceneScale) * (1f - min(1f, abs(pullRatio)))
+            sin(nowSeconds * 2.2f) * (1.8f * sceneScale) * (1f - motionDamp)
         val totalSwayX = swayX + idleAmbientSway
 
         cordBottomX = cordTopX + totalSwayX

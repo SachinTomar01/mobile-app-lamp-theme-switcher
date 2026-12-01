@@ -204,6 +204,10 @@ struct LampSwitcherView: View {
         .environment(\.obsidianColors, palette)
         .onAppear {
             themeManager.syncSystemTheme(isSystemDark: systemColorScheme == .dark)
+            coordinator.startMotionUpdates()
+        }
+        .onDisappear {
+            coordinator.stopMotionUpdates()
         }
         .onChange(of: systemColorScheme) { _, newScheme in
             themeManager.syncSystemTheme(isSystemDark: newScheme == .dark)
@@ -218,10 +222,22 @@ struct LampSwitcherView: View {
 final class LampViewCoordinator: LampInteractionHandler {
     let themeManager: ThemeManager
     let engine: LampPhysicsEngine
+    private let motionSensor = PlatformMotionSensor()
 
     init(themeManager: ThemeManager) {
         self.themeManager = themeManager
         self.engine = LampPhysicsEngine(initialDarkMode: themeManager.isDarkMode)
+    }
+
+    func startMotionUpdates() {
+        guard motionSensor.isSupported else { return }
+        motionSensor.start { [weak self] tiltX, gyroZ in
+            self?.engine.updateDeviceMotion(tiltX: tiltX, gyroZ: gyroZ)
+        }
+    }
+
+    func stopMotionUpdates() {
+        motionSensor.stop()
     }
 
     func onToggleByPullCord() {
