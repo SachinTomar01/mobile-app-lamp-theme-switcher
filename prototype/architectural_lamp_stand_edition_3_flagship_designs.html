@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Architectural Lamp Stand Edition — 3 Flagship Designs</title>
+    <style>
+        /* Explicit Mobile WebView & Full-Viewport Sizing */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 500px;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0B0E14;
+            color: #F8FAFC;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        body.light-theme {
+            background-color: #C5D6E8;
+            color: #0F172A;
+        }
+
+        #app-shell {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #lampCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            z-index: 1;
+        }
+
+        /* Top HUD Layout */
+        .top-hud {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 14px;
+            pointer-events: none;
+        }
+
+        .top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .glass-pill {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(16, 22, 34, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.015em;
+            color: #F1F5F9;
+            transition: all 0.35s ease;
+        }
+
+        body.light-theme .glass-pill {
+            background: rgba(255, 252, 246, 0.85);
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+            color: #0F172A;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #00E5FF;
+            box-shadow: 0 0 10px #00E5FF;
+            transition: all 0.35s ease;
+        }
+
+        .controls-right {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Stand Architecture Selector Bar (Centered Pill Switcher) */
+        .stand-bar-wrap {
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .stand-selector {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(13, 18, 28, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+            transition: all 0.35s ease;
+        }
+
+        body.light-theme .stand-selector {
+            background: rgba(255, 252, 246, 0.9);
+            border-color: rgba(15, 23, 42, 0.14);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        .stand-btn {
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            white-space: nowrap;
+        }
+
+        body.light-theme .stand-btn {
+            color: #475569;
+        }
+
+        .stand-btn .badge-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            font-size: 9.5px;
+            background: rgba(255, 255, 255, 0.12);
+            color: inherit;
+        }
+
+        body.light-theme .stand-btn .badge-num {
+            background: rgba(15, 23, 42, 0.08);
+        }
+
+        .stand-btn.active {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: #FFFFFF;
+            box-shadow: 0 3px 12px rgba(37, 99, 235, 0.42);
+        }
+
+        .stand-btn.active .badge-num {
+            background: rgba(255, 255, 255, 0.24);
+            color: #FFFFFF;
+        }
+
+        /* Neon Color Swatches */
+        .color-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(16, 22, 34, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: opacity 0.35s ease, background 0.35s ease;
+        }
+
+        body.light-theme .color-dots {
+            opacity: 0.48;
+            background: rgba(255, 252, 246, 0.8);
+            border-color: rgba(15, 23, 42, 0.1);
+        }
+
+        .swatch-btn {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .swatch-btn:hover {
+            transform: scale(1.18);
+        }
+
+        .swatch-btn.active {
+            border-color: #FFFFFF;
+            transform: scale(1.2);
+        }
+
+        body.light-theme .swatch-btn.active {
+            border-color: #0F172A;
+        }
+
+        /* Segmented Theme Override Pill */
+        .segmented-group {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(16, 22, 34, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.35s ease;
+        }
+
+        body.light-theme .segmented-group {
+            background: rgba(255, 252, 246, 0.86);
+            border-color: rgba(15, 23, 42, 0.12);
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        body.light-theme .seg-btn {
+            color: #475569;
+        }
+
+        .seg-btn.active {
+            background: #2563EB;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.36);
+        }
+
+        /* Haptics & Code Action Buttons */
+        .haptic-btn, .code-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(16, 22, 34, 0.8);
+            color: #E2E8F0;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+        }
+
+        body.light-theme .haptic-btn,
+        body.light-theme .code-btn {
+            background: rgba(255, 252, 246, 0.88);
+            border-color: rgba(15, 23, 42, 0.12);
+            color: #0F172A;
+        }
+
+        .haptic-btn.off {
+            opacity: 0.55;
+        }
+
+        .haptic-wave {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+            transition: background-color 0.25s ease;
+        }
+
+        .haptic-btn.off .haptic-wave {
+            background-color: #64748B;
+        }
+
+        @keyframes hapticPulseRing {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.85);
+            }
+            70% {
+                transform: scale(1.34);
+                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .haptic-wave.pulsing {
+            animation: hapticPulseRing 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Bottom Spec & Hint Bar */
+        .bottom-bar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px 16px;
+            pointer-events: none;
+        }
+
+        .spec-badge {
+            pointer-events: auto;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #93C5FD;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.35s ease;
+        }
+
+        body.light-theme .spec-badge {
+            background: rgba(37, 99, 235, 0.12);
+            border-color: rgba(37, 99, 235, 0.28);
+            color: #1D4ED8;
+        }
+
+        .hint-pill {
+            pointer-events: auto;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 500;
+            background: rgba(15, 20, 30, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #CBD5E1;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            text-align: center;
+            transition: all 0.35s ease;
+        }
+
+        body.light-theme .hint-pill {
+            background: rgba(255, 252, 246, 0.85);
+            border-color: rgba(15, 23, 42, 0.1);
+            color: #1E293B;
+        }
+
+        /* Dynamic Jetpack Compose Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(5, 8, 14, 0.76);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 720px;
+            max-height: 85dvh;
+            background: #111622;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+            color: #E2E8F0;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: #161D2C;
+        }
+
+        .modal-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #F8FAFC;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.07);
+            color: #F8FAFC;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .action-btn.primary {
+            background: #2563EB;
+            border-color: #3B82F6;
+        }
+
+        .code-scroll {
+            padding: 16px;
+            overflow: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #CBD5E1;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .code-scroll pre {
+            margin: 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-shell">
+        <canvas id="lampCanvas"></canvas>
+
+        <header class="top-hud">
+            <div class="top-row">
+                <div class="glass-pill">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="modeLabel">Midnight Studio · Lamp On</span>
+                </div>
+
+                <div class="controls-right">
+                    <div class="color-dots" id="colorSwatches" title="Tap lampshade or swatches to cycle neon glow">
+                        <button class="swatch-btn active" data-idx="0" style="background:#00E5FF;" aria-label="Cyan Neon"></button>
+                        <button class="swatch-btn" data-idx="1" style="background:#FF2A85;" aria-label="Pink Neon"></button>
+                        <button class="swatch-btn" data-idx="2" style="background:#FFB300;" aria-label="Warm Amber"></button>
+                        <button class="swatch-btn" data-idx="3" style="background:#00E676;" aria-label="Emerald Neon"></button>
+                    </div>
+
+                    <div class="segmented-group" role="group" aria-label="Theme Override">
+                        <button class="seg-btn" id="btnLight" data-mode="light">Light</button>
+                        <button class="seg-btn active" id="btnDark" data-mode="dark">Dark</button>
+                        <button class="seg-btn" id="btnAuto" data-mode="auto">Auto</button>
+                    </div>
+
+                    <button class="haptic-btn" id="hapticToggleBtn" title="Toggle tactile vibration feedback">
+                        <span class="haptic-wave" id="hapticWave"></span>
+                        <span id="hapticLabel">Haptics On</span>
+                    </button>
+
+                    <button class="code-btn" id="openCodeBtn">Kotlin Code</button>
+                </div>
+            </div>
+
+            <!-- 3 Flagship Stand Architectures Selector -->
+            <div class="stand-bar-wrap">
+                <div class="stand-selector" role="tablist" aria-label="Stand Architecture">
+                    <button class="stand-btn active" data-stand="tolomeo" role="tab" aria-selected="true">
+                        <span class="badge-num">1</span> Tolomeo Cantilever
+                    </button>
+                    <button class="stand-btn" data-stand="monopod" role="tab" aria-selected="false">
+                        <span class="badge-num">2</span> Studio Monopod
+                    </button>
+                    <button class="stand-btn" data-stand="gimbal" role="tab" aria-selected="false">
+                        <span class="badge-num">3</span> Precision Gimbal
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <footer class="bottom-bar">
+            <div class="spec-badge" id="standSpecBadge">
+                01 · CNC Brushed-Aluminum Cantilever · Internal Tension Spring · Glowing Perimeter Base
+            </div>
+            <div class="hint-pill" id="hintText">
+                Pull centered brass cord to switch modes · Drag rounded shade to aim bulb angle
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dynamic Jetpack Compose Reference Modal -->
+    <div class="modal-backdrop" id="codeModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title" id="modalTitle">Jetpack Compose · Tolomeo Cantilever Edition</span>
+                <div class="modal-actions">
+                    <button class="action-btn primary" id="copyCodeBtn">Copy Kotlin</button>
+                    <button class="action-btn" id="closeCodeBtn">Close</button>
+                </div>
+            </div>
+            <div class="code-scroll">
+<pre id="kotlinSnippet"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // DOM Elements
+            const canvas = document.getElementById("lampCanvas");
+            const ctx = canvas.getContext("2d");
+            const statusDot = document.getElementById("statusDot");
+            const modeLabel = document.getElementById("modeLabel");
+            const standSpecBadge = document.getElementById("standSpecBadge");
+            const hintText = document.getElementById("hintText");
+            const swatchBtns = document.querySelectorAll(".swatch-btn");
+            const standBtns = document.querySelectorAll(".stand-btn");
+            const btnLight = document.getElementById("btnLight");
+            const btnDark = document.getElementById("btnDark");
+            const btnAuto = document.getElementById("btnAuto");
+            const hapticToggleBtn = document.getElementById("hapticToggleBtn");
+            const hapticWave = document.getElementById("hapticWave");
+            const hapticLabel = document.getElementById("hapticLabel");
+            const openCodeBtn = document.getElementById("openCodeBtn");
+            const closeCodeBtn = document.getElementById("closeCodeBtn");
+            const copyCodeBtn = document.getElementById("copyCodeBtn");
+            const codeModal = document.getElementById("codeModal");
+            const modalTitle = document.getElementById("modalTitle");
+            const kotlinSnippet = document.getElementById("kotlinSnippet");
+
+            // Stand Architecture Metadata
+            const STAND_PROFILES = {
+                tolomeo: {
+                    title: "Jetpack Compose · 01 Tolomeo Cantilever Edition",
+                    spec: "01 · CNC Brushed-Aluminum Cantilever · Internal Tension Spring · Glowing Perimeter Base",
+                    enumVal: "LampStandArchitecture.TOLOMEO_CANTILEVER"
+                },
+                monopod: {
+                    title: "Jetpack Compose · 02 Studio Monopod Edition",
+                    spec: "02 · Sweeping Gooseneck Arch · CNC Concentric Cylinder Base · Brushed Brass Collar",
+                    enumVal: "LampStandArchitecture.STUDIO_MONOPOD"
+                },
+                gimbal: {
+                    title: "Jetpack Compose · 03 Precision Gimbal Edition",
+                    spec: "03 · Twin-Strut Parallel Arm · U-Shaped CNC Titanium Yoke · Knurled Brass Thumbscrews",
+                    enumVal: "LampStandArchitecture.PRECISION_GIMBAL"
+                }
+            };
+
+            // Neon Palettes for Dark Mode
+            const NEON_PALETTES = [
+                { name: "Cyan", hex: "#00E5FF", rgb: [0, 229, 255], core: [215, 252, 255] },
+                { name: "Neon Pink", hex: "#FF2A85", rgb: [255, 42, 133], core: [255, 210, 232] },
+                { name: "Warm Amber", hex: "#FFB300", rgb: [255, 179, 0], core: [255, 244, 204] },
+                { name: "Emerald", hex: "#00E676", rgb: [0, 230, 118], core: [212, 255, 232] }
+            ];
+
+            // Active State
+            let activeStand = "tolomeo"; // "tolomeo" | "monopod" | "gimbal"
+            let themeOverride = "dark";  // "light" | "dark" | "auto"
+            let systemPrefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            let isDarkMode = true;
+
+            let colorIndex = 0;
+            let currentRgb = [...NEON_PALETTES[0].rgb];
+            let currentCore = [...NEON_PALETTES[0].core];
+
+            // Smooth Animation Interpolators
+            let darkTransition = 1.0;
+            let lightBeamPower = 1.0;
+            let sunArcProgress = 0.0;
+            let ignitionFlicker = 0;
+
+            // Stand Morph Transition Blend
+            let standSwitchPulse = 0;
+
+            // Flexible Pull-Cord Spring Physics
+            const MAX_PULL_Y = 128;
+            const MAX_SWAY_X = 95;
+            const PULL_THRESHOLD = 82;
+
+            let pullY = 0;
+            let pullVelY = 0;
+            let swayX = 0;
+            let swayVelX = 0;
+
+            // Haptic Vibration & Micro-Shake Engine
+            let hapticsEnabled = true;
+            let lastBeadStep = 0;
+            let lastShadeDetent = Math.round(-0.38 / 0.13);
+            let hapticShakeAmp = 0;
+            let hapticShakePhase = 0;
+            let hapticRippleTimer = null;
+
+            function triggerHaptic(pattern, shakeStrength, audioCue) {
+                if (!hapticsEnabled) return;
+
+                if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+                    try {
+                        navigator.vibrate(pattern);
+                    } catch (_) {
+                        // Ignore restricted gesture context
+                    }
+                }
+
+                hapticShakeAmp = Math.max(hapticShakeAmp, shakeStrength || 1.2);
+                hapticShakePhase = 0;
+
+                if (hapticWave) {
+                    hapticWave.classList.remove("pulsing");
+                    void hapticWave.offsetWidth;
+                    hapticWave.classList.add("pulsing");
+                    clearTimeout(hapticRippleTimer);
+                    hapticRippleTimer = setTimeout(() => {
+                        hapticWave.classList.remove("pulsing");
+                    }, 360);
+                }
+
+                if (audioCue === "bead") {
+                    playMicroTick(780, 0.03, 0.018);
+                } else if (audioCue === "detent") {
+                    playMicroTick(610, 0.026, 0.016);
+                }
+            }
+
+            // Aimable Lampshade Angle
+            let baseShadeAngle = -0.38;
+            let shadeAngleVel = 0;
+            const MIN_SHADE_ANGLE = -0.62;
+            const MAX_SHADE_ANGLE = 0.48;
+
+            // Pointer Gesture Tracking
+            let dragMode = "none";
+            let dragStartPt = { x: 0, y: 0 };
+            let dragStartPullY = 0;
+            let dragStartSwayX = 0;
+            let dragStartShadeAngle = -0.38;
+            let toggledOnCurrentDrag = false;
+            let pointerDownPos = { x: 0, y: 0 };
+
+            // Hit-Testing Geometry
+            const hitAreas = {
+                bead: { x: 0, y: 0, r: 34 },
+                cordTop: { x: 0, y: 0 },
+                cordCtrl: { x: 0, y: 0 },
+                cordBottom: { x: 0, y: 0 },
+                shade: { x: 0, y: 0, r: 68 },
+                upperJoint: { x: 0, y: 0 },
+                autoPill: { x: 0, y: 0, w: 78, h: 26 }
+            };
+
+            // Dust Motes Pool
+            const dustMotes = Array.from({ length: 48 }, (_, i) => ({
+                u: (i * 0.173) % 1,
+                v: (i * 0.291) % 1,
+                r: 1.15 + (i % 4) * 0.55,
+                vx: (((i % 5) - 2) * 0.00022),
+                vy: -0.00024 - (i % 3) * 0.00014,
+                phase: i * 0.85
+            }));
+
+            // Web Audio Synthesizer
+            let audioCtx = null;
+            function ensureAudioContext() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playMicroTick(freq, gainPeak, duration) {
+                try {
+                    const ctxAudio = ensureAudioContext();
+                    if (!ctxAudio) return;
+                    const now = ctxAudio.currentTime;
+                    const osc = ctxAudio.createOscillator();
+                    const gain = ctxAudio.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + duration);
+
+                    gain.gain.setValueAtTime(gainPeak, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(ctxAudio.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.005);
+                } catch (_) {
+                    // Safe fallback
+                }
+            }
+
+            function playMechanicalClick(turnOn) {
+                try {
+                    const ctxAudio = ensureAudioContext();
+                    if (!ctxAudio) return;
+                    const now = ctxAudio.currentTime;
+                    const osc = ctxAudio.createOscillator();
+                    const gain = ctxAudio.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(turnOn ? 540 : 400, now);
+                    osc.frequency.exponentialRampToValueAtTime(turnOn ? 185 : 135, now + 0.045);
+
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                    osc.connect(gain);
+                    gain.connect(ctxAudio.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } catch (_) {
+                    // Safe fallback
+                }
+            }
+
+            // Responsive DPR Canvas Sizing
+            let viewportW = Math.max(window.innerWidth, 320);
+            let viewportH = Math.max(window.innerHeight, 500);
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                viewportW = Math.max(rect.width || window.innerWidth, 300);
+                viewportH = Math.max(rect.height || window.innerHeight, 440);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(viewportW * dpr);
+                canvas.height = Math.round(viewportH * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            // Theme Resolution & UI Sync
+            function resolveTheme(playSound) {
+                const nextDark = themeOverride === "auto"
+                    ? systemPrefersDark
+                    : (themeOverride === "dark");
+
+                if (nextDark !== isDarkMode) {
+                    isDarkMode = nextDark;
+                    if (isDarkMode) {
+                        ignitionFlicker = 10;
+                    }
+                    if (playSound) {
+                        playMechanicalClick(isDarkMode);
+                    }
+                }
+                syncUI();
+            }
+
+            function syncUI() {
+                document.body.classList.toggle("light-theme", !isDarkMode);
+
+                btnLight.classList.toggle("active", themeOverride === "light");
+                btnDark.classList.toggle("active", themeOverride === "dark");
+                btnAuto.classList.toggle("active", themeOverride === "auto");
+
+                standBtns.forEach((btn) => {
+                    const active = btn.dataset.stand === activeStand;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-selected", active ? "true" : "false");
+                });
+
+                const profile = STAND_PROFILES[activeStand];
+                standSpecBadge.textContent = profile.spec;
+                modalTitle.textContent = profile.title;
+                updateKotlinSnippet();
+
+                const palette = NEON_PALETTES[colorIndex];
+                swatchBtns.forEach((btn, idx) => {
+                    btn.classList.toggle("active", idx === colorIndex);
+                });
+
+                const autoSuffix = themeOverride === "auto" ? " (Auto)" : "";
+                if (isDarkMode) {
+                    statusDot.style.backgroundColor = palette.hex;
+                    statusDot.style.boxShadow = `0 0 10px ${palette.hex}`;
+                    modeLabel.textContent = `Midnight Studio${autoSuffix} · Lamp On`;
+                    hintText.textContent = "Pull centered brass cord to switch daylight · Drag dome to aim bulb angle";
+                } else {
+                    statusDot.style.backgroundColor = "#F59E0B";
+                    statusDot.style.boxShadow = "0 0 10px rgba(245, 158, 11, 0.7)";
+                    modeLabel.textContent = `Morning Daylight${autoSuffix} · Lamp Off`;
+                    hintText.textContent = "Pull centered brass cord to ignite neon lamp · Drag dome to aim bulb";
+                }
+            }
+
+            function toggleByPullCord() {
+                themeOverride = isDarkMode ? "light" : "dark";
+                triggerHaptic([18, 28, 35], 3.2, null);
+                resolveTheme(true);
+            }
+
+            // Dynamic Jetpack Compose Code Generator for Active Stand Architecture
+            function updateKotlinSnippet() {
+                const profile = STAND_PROFILES[activeStand];
+                let standDrawBlock = "";
+
+                if (activeStand === "tolomeo") {
+                    standDrawBlock = `    // DESIGN 1: TOLOMEO CANTILEVER ARCHITECT STAND
+    // 1. Tapered CNC Brushed-Aluminum Lower & Upper Arms + Exposed Tension Spring
+    val armColor = if (isDarkMode) Color(0xFF94A3B8) else Color(0xFF64748B)
+    drawLine(armColor, baseAnchor, elbowJoint, strokeWidth = 13f, cap = StrokeCap.Round)
+    drawLine(armColor, elbowJoint, upperJoint, strokeWidth = 10f, cap = StrokeCap.Round)
+
+    // Exposed Steel Tension Cable & Helical Spring Coil along upper strut
+    val springMid = Offset(lerp(elbowJoint.x, upperJoint.x, 0.42f), lerp(elbowJoint.y, upperJoint.y, 0.42f))
+    drawLine(Color(0xFFD4AF37), elbowJoint, upperJoint, strokeWidth = 2.2f)
+    drawCircle(Color(0xFFCBD5E1), radius = 6f, center = springMid)
+
+    // Circular Weighted Desk Base with Glowing Perimeter Ring & Flush AUTO Sensor
+    drawOval(Color(0xFF1E293B), Offset(baseAnchor.x - 74f, deskY - 12f), Size(148f, 24f))
+    drawOval(
+        color = if (isDarkMode) neonColor else Color(0xFFD4AF37),
+        topLeft = Offset(baseAnchor.x - 70f, deskY - 13f),
+        size = Size(140f, 22f),
+        style = Stroke(width = 3f)
+    )`;
+                } else if (activeStand === "monopod") {
+                    standDrawBlock = `    // DESIGN 2: STUDIO MONOPOD MINIMALIST STAND
+    // 1. Sweeping Continuous Cubic-Bezier Gooseneck Arch
+    val archPath = Path().apply {
+        moveTo(baseAnchor.x, deskY - 22f)
+        cubicTo(
+            baseAnchor.x - 95f, deskY - 115f,
+            baseAnchor.x - 88f, upperJoint.y - 42f,
+            upperJoint.x, upperJoint.y
+        )
+    }
+    drawPath(
+        path = archPath,
+        color = if (isDarkMode) Color(0xFF334155) else Color(0xFF475569),
+        style = Stroke(width = 14f, cap = StrokeCap.Round)
+    )
+    // Brushed Brass Neck Collar
+    drawCircle(Color(0xFFD4AF37), radius = 10f, center = upperJoint)
+
+    // Off-Center Solid Chamfered Cylinder Base with Concentric CNC-Turned Rings
+    drawRoundRect(
+        color = if (isDarkMode) Color(0xFF1E2634) else Color(0xFF94A3B8),
+        topLeft = Offset(baseAnchor.x - 58f, deskY - 26f),
+        size = Size(116f, 30f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f, 14f)
+    )`;
+                } else {
+                    standDrawBlock = `    // DESIGN 3: PRECISION GIMBAL ARCHITECT STAND
+    // 1. Twin-Strut Parallel Architectural Arm
+    val offset = 6f
+    drawLine(Color(0xFF475569), Offset(baseAnchor.x - offset, baseAnchor.y), Offset(elbowJoint.x - offset, elbowJoint.y), 5.5f)
+    drawLine(Color(0xFF64748B), Offset(baseAnchor.x + offset, baseAnchor.y), Offset(elbowJoint.x + offset, elbowJoint.y), 5.5f)
+    drawLine(Color(0xFF475569), Offset(elbowJoint.x - offset, elbowJoint.y), Offset(upperJoint.x - offset, upperJoint.y), 5.5f)
+    drawLine(Color(0xFF64748B), Offset(elbowJoint.x + offset, elbowJoint.y), Offset(upperJoint.x + offset, upperJoint.y), 5.5f)
+
+    // Knurled Champagne-Brass Tension Thumbscrews at Base, Elbow & Gimbal
+    listOf(baseAnchor, elbowJoint, upperJoint).forEach { joint ->
+        drawCircle(Color(0xFFD4AF37), radius = 11f, center = joint)
+    }
+    // U-Shaped CNC Titanium Gimbal Yoke cradling both sides of the bell dome
+    drawArc(
+        color = Color(0xFF94A3B8),
+        startAngle = 110f,
+        sweepAngle = 160f,
+        useCenter = false,
+        topLeft = Offset(upperJoint.x - 16f, upperJoint.y - 34f),
+        size = Size(116f, 76f),
+        style = Stroke(width = 6f, cap = StrokeCap.Round)
+    )`;
+                }
+
+                kotlinSnippet.textContent = `import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.util.lerp
+import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+enum class LampStandArchitecture {
+    TOLOMEO_CANTILEVER,
+    STUDIO_MONOPOD,
+    PRECISION_GIMBAL
+}
+
+enum class ThemeOverride { SYSTEM, FORCE_LIGHT, FORCE_DARK }
+
+@Composable
+fun FlagshipNeonLampSwitch(
+    architecture: LampStandArchitecture = ${profile.enumVal}
+) {
+    var override by remember { mutableStateOf(ThemeOverride.SYSTEM) }
+    val systemDark = isSystemInDarkTheme()
+    val isDarkMode = when (override) {
+        ThemeOverride.SYSTEM -> systemDark
+        ThemeOverride.FORCE_LIGHT -> false
+        ThemeOverride.FORCE_DARK -> true
+    }
+
+    val neonColors = listOf(Color(0xFF00E5FF), Color(0xFFFF2A85), Color(0xFFFFB300), Color(0xFF00E676))
+    var colorIndex by remember { mutableIntStateOf(0) }
+    val neonColor by animateColorAsState(neonColors[colorIndex], tween(380), label = "neon")
+
+    // Flexible Rope Spring Physics + Inverse-Kinematics Elbow Flex
+    val pullY = remember { Animatable(0f) }
+    val swayX = remember { Animatable(0f) }
+    var baseShadeAngleDeg by remember { mutableFloatStateOf(-22f) }
+
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    var toggledThisPull by remember { mutableStateOf(false) }
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(isDarkMode, override) {
+                detectTapGestures { tap ->
+                    if (isDarkMode && tap.y < size.height * 0.48f) {
+                        colorIndex = (colorIndex + 1) % neonColors.size
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                }
+            }
+            .pointerInput(isDarkMode) {
+                detectDragGestures(
+                    onDragEnd = {
+                        toggledThisPull = false
+                        scope.launch { pullY.animateTo(0f, spring(Spring.DampingRatioMediumBouncy)) }
+                        scope.launch { swayX.animateTo(0f, spring(Spring.DampingRatioLowBouncy)) }
+                    },
+                    onDrag = { change, drag ->
+                        change.consume()
+                        val nextY = (pullY.value + drag.y).coerceIn(-12f, 130f)
+                        val nextX = (swayX.value + drag.x).coerceIn(-85f, 85f)
+                        scope.launch { pullY.snapTo(nextY) }
+                        scope.launch { swayX.snapTo(nextX) }
+                        if (nextY >= 82f && !toggledThisPull) {
+                            toggledThisPull = true
+                            override = if (isDarkMode) ThemeOverride.FORCE_LIGHT else ThemeOverride.FORCE_DARK
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                    }
+                )
+            }
+    ) {
+        val w = size.width
+        val h = size.height
+        val deskY = h * 0.77f
+        val pullRatio = (pullY.value / 130f).coerceIn(0f, 1f)
+
+        // Inverse-Kinematics Tension Flex on Stand Joints
+        val ikFlexX = pullRatio * 9f
+        val ikFlexY = pullRatio * 14f
+
+        val baseAnchor = Offset(w * 0.44f, deskY)
+        val elbowJoint = Offset(w * 0.34f - ikFlexX, deskY - 144f + ikFlexY * 0.65f)
+        val upperJoint = Offset(w * 0.46f + ikFlexX * 0.7f, deskY - 284f + ikFlexY)
+
+${standDrawBlock}
+
+        // Centered Flexible Brass Pull Cord anchored at exact horizontal midpoint (x = 46f) of dome
+        val effectiveDeg = baseShadeAngleDeg + pullRatio * 14f - (swayX.value / 85f) * 7f
+        val rad = Math.toRadians(effectiveDeg.toDouble()).toFloat()
+        val cordTop = Offset(
+            upperJoint.x + cos(rad) * 46f - sin(rad) * 21f,
+            upperJoint.y + sin(rad) * 46f + cos(rad) * 21f
+        )
+        val cordBottom = Offset(cordTop.x + swayX.value, cordTop.y + 138f + pullY.value)
+        val cordCtrl = Offset(cordTop.x + swayX.value * 0.35f, cordTop.y + (138f + pullY.value) * 0.52f)
+
+        val ropePath = Path().apply {
+            moveTo(cordTop.x, cordTop.y)
+            quadraticTo(cordCtrl.x, cordCtrl.y, cordBottom.x, cordBottom.y)
+        }
+        drawPath(ropePath, color = Color(0xFFD4AF37), style = Stroke(width = 4f, cap = StrokeCap.Round))
+        drawCircle(if (isDarkMode) neonColor else Color(0xFFD4AF37), radius = 11f, center = cordBottom)
+
+        // Rounded Bell-Dome Shade
+        rotate(effectiveDeg, pivot = upperJoint) {
+            drawArc(
+                color = if (isDarkMode) Color(0xFF181E29) else Color(0xFF334155),
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = true,
+                topLeft = Offset(upperJoint.x - 8f, upperJoint.y - 46f),
+                size = Size(112f, 102f)
+            )
+        }
+    }
+}`;
+            }
+
+            // Math Utilities
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            function lerpRgb(c1, c2, t) {
+                return [
+                    Math.round(lerp(c1[0], c2[0], t)),
+                    Math.round(lerp(c1[1], c2[1], t)),
+                    Math.round(lerp(c1[2], c2[2], t))
+                ];
+            }
+
+            function evalQuadBezier(p0, p1, p2, t) {
+                const inv = 1 - t;
+                return {
+                    x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+                    y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y
+                };
+            }
+
+            function distToQuadraticBezier(px, py, p0, p1, p2) {
+                let minDist = Infinity;
+                let prev = p0;
+                const steps = 12;
+                for (let i = 1; i <= steps; i++) {
+                    const curr = evalQuadBezier(p0, p1, p2, i / steps);
+                    const dx = curr.x - prev.x;
+                    const dy = curr.y - prev.y;
+                    const lenSq = dx * dx + dy * dy;
+                    let t = lenSq === 0 ? 0 : ((px - prev.x) * dx + (py - prev.y) * dy) / lenSq;
+                    t = Math.max(0, Math.min(1, t));
+                    const d = Math.hypot(px - (prev.x + t * dx), py - (prev.y + t * dy));
+                    if (d < minDist) minDist = d;
+                    prev = curr;
+                }
+                return minDist;
+            }
+
+            // Main 60fps Animation Loop
+            let lastTime = performance.now();
+
+            function render(now) {
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+
+                const w = viewportW;
+                const h = viewportH;
+
+                // 1. Pull-Cord Vertical & Lateral Spring Physics
+                if (dragMode !== "cord") {
+                    const springKY = 175;
+                    const dampingY = 13.0;
+                    const forceY = -springKY * pullY - dampingY * pullVelY;
+                    pullVelY += forceY * dt;
+                    pullY += pullVelY * dt;
+                    if (Math.abs(pullY) < 0.04 && Math.abs(pullVelY) < 0.04) {
+                        pullY = 0;
+                        pullVelY = 0;
+                    }
+
+                    const springKX = 95;
+                    const dampingX = 8.5;
+                    const forceX = -springKX * swayX - dampingX * swayVelX;
+                    swayVelX += forceX * dt;
+                    swayX += swayVelX * dt;
+                    if (Math.abs(swayX) < 0.04 && Math.abs(swayVelX) < 0.04) {
+                        swayX = 0;
+                        swayVelX = 0;
+                    }
+                }
+
+                // Lampshade rotational inertia
+                if (dragMode !== "shade" && Math.abs(shadeAngleVel) > 0.0005) {
+                    baseShadeAngle += shadeAngleVel * dt;
+                    shadeAngleVel *= Math.pow(0.08, dt);
+                    if (baseShadeAngle < MIN_SHADE_ANGLE) {
+                        baseShadeAngle = MIN_SHADE_ANGLE;
+                        shadeAngleVel = 0;
+                    } else if (baseShadeAngle > MAX_SHADE_ANGLE) {
+                        baseShadeAngle = MAX_SHADE_ANGLE;
+                        shadeAngleVel = 0;
+                    }
+                }
+
+                // Stand architecture switch subtle bounce
+                if (standSwitchPulse > 0.001) {
+                    standSwitchPulse *= Math.exp(-10 * dt);
+                } else {
+                    standSwitchPulse = 0;
+                }
+
+                // 2. Smooth Theme & Solar Bezier Arc Interpolation
+                const targetDark = isDarkMode ? 1.0 : 0.0;
+                const smoothFactor = 1 - Math.exp(-6.5 * dt);
+                const beamFactor = 1 - Math.exp(-8.5 * dt);
+                darkTransition += (targetDark - darkTransition) * smoothFactor;
+                lightBeamPower += (targetDark - lightBeamPower) * beamFactor;
+
+                const targetSun = isDarkMode ? 0.0 : 1.0;
+                const sunRate = isDarkMode ? 1.25 : 0.85;
+                if (sunArcProgress < targetSun) {
+                    sunArcProgress = Math.min(targetSun, sunArcProgress + dt * sunRate);
+                } else if (sunArcProgress > targetSun) {
+                    sunArcProgress = Math.max(targetSun, sunArcProgress - dt * sunRate);
+                }
+                const easedSun = sunArcProgress * sunArcProgress * (3 - 2 * sunArcProgress);
+
+                const arcP0 = { x: w * 0.12, y: h * 0.54 };
+                const arcP1 = { x: w * 0.14, y: h * 0.22 };
+                const arcP2 = { x: w * 0.24, y: h * 0.15 };
+                const sunPos = evalQuadBezier(arcP0, arcP1, arcP2, easedSun);
+
+                // Ignition flicker on Dark Mode switch
+                let activeBeam = lightBeamPower;
+                if (ignitionFlicker > 0) {
+                    ignitionFlicker--;
+                    if (ignitionFlicker === 8 || ignitionFlicker === 7 || ignitionFlicker === 3) {
+                        activeBeam *= 0.26;
+                    }
+                }
+
+                // Neon Palette Smoothing
+                const targetPalette = NEON_PALETTES[colorIndex];
+                const colorFactor = 1 - Math.exp(-8.0 * dt);
+                for (let i = 0; i < 3; i++) {
+                    currentRgb[i] += (targetPalette.rgb[i] - currentRgb[i]) * colorFactor;
+                    currentCore[i] += (targetPalette.core[i] - currentCore[i]) * colorFactor;
+                }
+                const [r, g, b] = currentRgb.map(Math.round);
+                const [cr, cg, cb] = currentCore.map(Math.round);
+
+                // Visual Micro-Shake Decay
+                let shakeX = 0;
+                let shakeY = 0;
+                if (hapticShakeAmp > 0.04) {
+                    hapticShakePhase += dt * 78;
+                    shakeX = Math.sin(hapticShakePhase) * hapticShakeAmp;
+                    shakeY = Math.cos(hapticShakePhase * 1.15) * (hapticShakeAmp * 0.65);
+                    hapticShakeAmp *= Math.exp(-24 * dt);
+                } else {
+                    hapticShakeAmp = 0;
+                }
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Responsive Architectural Scaling & Inverse-Kinematics Joint Coupling
+                const scale = Math.max(0.62, Math.min(w / 440, h / 680, 1.32));
+                const centerX = w * 0.48 + shakeX;
+                const deskY = h * 0.78 + shakeY;
+
+                const pullRatio = Math.max(-0.1, pullY) / MAX_PULL_Y;
+                const swayRatio = swayX / MAX_SWAY_X;
+
+                // Inverse-Kinematics Flex: pulling the cord compresses elbow & dips neck slightly
+                const ikDipY = (pullRatio * 14 + standSwitchPulse * 10) * scale;
+                const ikFlexX = (pullRatio * 8 + swayRatio * 6) * scale;
+
+                const baseOrigin = { x: centerX - 46 * scale, y: deskY };
+                const lowerJoint = {
+                    x: centerX - 114 * scale - ikFlexX * 0.85,
+                    y: deskY - 144 * scale + ikDipY * 0.65
+                };
+                const upperJoint = {
+                    x: centerX - 24 * scale + ikFlexX * 0.65,
+                    y: deskY - 284 * scale + ikDipY
+                };
+                hitAreas.upperJoint = upperJoint;
+
+                const ropeCoupledTilt = pullRatio * 0.24 - swayRatio * 0.11;
+                const effectiveShadeAngle = Math.max(
+                    MIN_SHADE_ANGLE - 0.08,
+                    Math.min(MAX_SHADE_ANGLE + 0.12, baseShadeAngle + ropeCoupledTilt)
+                );
+
+                // 3. Studio Sky/Wall, Solar Disc & Tabletop
+                drawStudioBackdropAndDesk(
+                    now, w, h, centerX, deskY, scale,
+                    darkTransition, easedSun, sunPos, activeBeam,
+                    r, g, b, baseOrigin, effectiveShadeAngle
+                );
+
+                // 4. Dark Mode Volumetric Neon Cone
+                if (activeBeam > 0.01) {
+                    drawDarkModeNeonCone(
+                        now, w, h, centerX, deskY, scale,
+                        upperJoint, effectiveShadeAngle, activeBeam, r, g, b
+                    );
+                }
+
+                // 5. Render Selected Industrial Stand Architecture (1, 2, or 3)
+                if (activeStand === "tolomeo") {
+                    drawTolomeoStand(
+                        scale, darkTransition, easedSun, activeBeam,
+                        baseOrigin, lowerJoint, upperJoint,
+                        pullRatio, r, g, b
+                    );
+                } else if (activeStand === "monopod") {
+                    drawMonopodStand(
+                        scale, darkTransition, easedSun, activeBeam,
+                        baseOrigin, upperJoint,
+                        pullRatio, swayRatio, r, g, b
+                    );
+                } else {
+                    drawGimbalStand(
+                        scale, darkTransition, easedSun, activeBeam,
+                        baseOrigin, lowerJoint, upperJoint,
+                        effectiveShadeAngle, r, g, b
+                    );
+                }
+
+                // 6. Centered Flexible Bezier Pull Cord (Anchored at exact horizontal midpoint x = 46 * scale)
+                const rimAttachLocal = { x: 46 * scale, y: 21 * scale };
+                const cordTop = {
+                    x: upperJoint.x + Math.cos(effectiveShadeAngle) * rimAttachLocal.x - Math.sin(effectiveShadeAngle) * rimAttachLocal.y,
+                    y: upperJoint.y + Math.sin(effectiveShadeAngle) * rimAttachLocal.x + Math.cos(effectiveShadeAngle) * rimAttachLocal.y
+                };
+
+                const cordLength = 136 * scale + pullY;
+                const idleAmbientSway = Math.sin(now * 0.0022) * (1.8 * scale) * (1 - Math.min(1, Math.abs(pullRatio)));
+                const totalSwayX = swayX + idleAmbientSway;
+
+                const cordBottom = {
+                    x: cordTop.x + totalSwayX,
+                    y: cordTop.y + cordLength
+                };
+
+                const lagFactor = dragMode === "cord" ? 0.34 : 0.56;
+                const cordCtrl = {
+                    x: cordTop.x + totalSwayX * lagFactor,
+                    y: cordTop.y + cordLength * 0.52
+                };
+
+                hitAreas.cordTop = cordTop;
+                hitAreas.cordCtrl = cordCtrl;
+                hitAreas.cordBottom = cordBottom;
+                hitAreas.bead = { x: cordBottom.x, y: cordBottom.y, r: Math.max(32, 28 * scale) };
+
+                drawFlexiblePullChain(
+                    cordTop, cordCtrl, cordBottom,
+                    scale, darkTransition, activeBeam, r, g, b
+                );
+
+                // 7. Rounded Mid-Century Bell-Dome Lampshade
+                const shadeWorldCenter = {
+                    x: upperJoint.x + Math.cos(effectiveShadeAngle) * (46 * scale) - Math.sin(effectiveShadeAngle) * (4 * scale),
+                    y: upperJoint.y + Math.sin(effectiveShadeAngle) * (46 * scale) + Math.cos(effectiveShadeAngle) * (4 * scale)
+                };
+                hitAreas.shade = { x: shadeWorldCenter.x, y: shadeWorldCenter.y, r: 68 * scale };
+
+                drawRoundedBellDome(
+                    upperJoint.x, upperJoint.y, effectiveShadeAngle, scale,
+                    darkTransition, easedSun, activeBeam,
+                    r, g, b, cr, cg, cb, activeStand === "gimbal"
+                );
+
+                // 8. Full-Area Volumetric Golden Sun Rays (Light Mode)
+                if (easedSun > 0.01) {
+                    drawFullAreaSunRays(now, w, h, scale, easedSun, sunPos);
+                }
+
+                requestAnimationFrame(render);
+            }
+
+            // =========================================================================
+            // DESIGN 1: TOLOMEO CANTILEVER ARCHITECT STAND
+            // Brushed-silver/graphite CNC tapered arms, exposed steel tension cable +
+            // helical spring coil, machined elbow knuckle, glowing perimeter disc base
+            // =========================================================================
+            function drawTolomeoStand(scale, darkT, sunT, beamT, baseOrigin, lowerJoint, upperJoint, pullRatio, r, g, b) {
+                const dayT = 1 - darkT;
+                const bx = baseOrigin.x;
+                const by = baseOrigin.y;
+
+                // Braided Rear Power Cord
+                ctx.save();
+                ctx.strokeStyle = darkT > 0.5 ? "#1B2230" : "#475569";
+                ctx.lineWidth = 3 * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(bx - 64 * scale, by - 6 * scale);
+                ctx.bezierCurveTo(
+                    bx - 104 * scale, by - 4 * scale,
+                    bx - 122 * scale, by + 8 * scale,
+                    bx - 160 * scale, by + 6 * scale
+                );
+                ctx.stroke();
+                ctx.restore();
+
+                // Helper to draw tapered CNC brushed-aluminum beam
+                function drawTaperedBeam(p1, p2, w1, w2) {
+                    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    const nx = -Math.sin(ang);
+                    const ny = Math.cos(ang);
+
+                    const grad = ctx.createLinearGradient(
+                        p1.x + nx * w1, p1.y + ny * w1,
+                        p1.x - nx * w1, p1.y - ny * w1
+                    );
+                    if (darkT > 0.5) {
+                        grad.addColorStop(0, "#475569");
+                        grad.addColorStop(0.45, "#263042");
+                        grad.addColorStop(1, "#141924");
+                    } else {
+                        grad.addColorStop(0, "#F8FAFC");
+                        grad.addColorStop(0.42, "#94A3B8");
+                        grad.addColorStop(1, "#475569");
+                    }
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x + nx * w1 * 0.5, p1.y + ny * w1 * 0.5);
+                    ctx.lineTo(p2.x + nx * w2 * 0.5, p2.y + ny * w2 * 0.5);
+                    ctx.lineTo(p2.x - nx * w2 * 0.5, p2.y - ny * w2 * 0.5);
+                    ctx.lineTo(p1.x - nx * w1 * 0.5, p1.y - ny * w1 * 0.5);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Machined chamfer edge highlight
+                    ctx.strokeStyle = darkT > 0.5 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.65)";
+                    ctx.lineWidth = 1.1 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x + nx * w1 * 0.32, p1.y + ny * w1 * 0.32);
+                    ctx.lineTo(p2.x + nx * w2 * 0.32, p2.y + ny * w2 * 0.32);
+                    ctx.stroke();
+                }
+
+                // Vertical Base Stem Post
+                const stemTop = { x: bx, y: by - 26 * scale };
+                drawTaperedBeam({ x: bx, y: by - 12 * scale }, stemTop, 16 * scale, 14 * scale);
+
+                // Lower Cantilever Arm & Upper Cantilever Arm
+                drawTaperedBeam(stemTop, lowerJoint, 13.5 * scale, 11 * scale);
+                drawTaperedBeam(lowerJoint, upperJoint, 11 * scale, 8.8 * scale);
+
+                // Exposed Internal Tension Cable & Helical Spring along Upper Arm
+                ctx.save();
+                const armAng = Math.atan2(upperJoint.y - lowerJoint.y, upperJoint.x - lowerJoint.x);
+                const offX = -Math.sin(armAng) * (9 * scale);
+                const offY = Math.cos(armAng) * (9 * scale);
+                const cStart = { x: lowerJoint.x + offX, y: lowerJoint.y + offY };
+                const cEnd = { x: upperJoint.x + offX * 0.85, y: upperJoint.y + offY * 0.85 };
+
+                // Tension wire
+                ctx.strokeStyle = "#D4AF37";
+                ctx.lineWidth = 1.5 * scale;
+                ctx.beginPath();
+                ctx.moveTo(cStart.x, cStart.y);
+                ctx.lineTo(cEnd.x, cEnd.y);
+                ctx.stroke();
+
+                // Helical Tension Spring Coils (stretches dynamically with pullRatio!)
+                const coilStartT = 0.25;
+                const coilEndT = 0.52 + pullRatio * 0.08;
+                const coils = 7;
+                ctx.strokeStyle = darkT > 0.5 ? "#CBD5E1" : "#334155";
+                ctx.lineWidth = 2.0 * scale;
+                ctx.beginPath();
+                for (let i = 0; i <= coils * 2; i++) {
+                    const u = i / (coils * 2);
+                    const t = lerp(coilStartT, coilEndT, u);
+                    const side = (i % 2 === 0 ? 1 : -1) * (3.2 * scale);
+                    const px = lerp(cStart.x, cEnd.x, t) - Math.sin(armAng) * side;
+                    const py = lerp(cStart.y, cEnd.y, t) + Math.cos(armAng) * side;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Circular Weighted Desk Base with Glowing Perimeter Ring
+                const discGrad = ctx.createLinearGradient(bx - 76 * scale, by - 16 * scale, bx + 76 * scale, by + 6 * scale);
+                if (darkT > 0.5) {
+                    discGrad.addColorStop(0, "#263042");
+                    discGrad.addColorStop(0.5, "#171D29");
+                    discGrad.addColorStop(1, "#0E131B");
+                } else {
+                    discGrad.addColorStop(0, "#F1F5F9");
+                    discGrad.addColorStop(0.5, "#94A3B8");
+                    discGrad.addColorStop(1, "#475569");
+                }
+                ctx.fillStyle = discGrad;
+                ctx.beginPath();
+                ctx.ellipse(bx, by - 4 * scale, 76 * scale, 16 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Glowing Perimeter Light Ring
+                ctx.save();
+                if (beamT > 0.05) {
+                    ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${0.85 * beamT})`;
+                    ctx.shadowBlur = 12 * scale;
+                    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.85 * beamT})`;
+                } else {
+                    ctx.strokeStyle = `rgba(212, 175, 55, ${0.75 * dayT})`;
+                }
+                ctx.lineWidth = 2.4 * scale;
+                ctx.beginPath();
+                ctx.ellipse(bx, by - 6 * scale, 72 * scale, 14.5 * scale, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // Integrated Flush AUTO Touch Sensor on Base
+                drawBaseAutoSensor(bx, by - 12 * scale, scale, darkT, beamT, r, g, b);
+
+                // Precision CNC Elbow Knuckle & Neck Pivot
+                [stemTop, lowerJoint, upperJoint].forEach((pt, idx) => {
+                    const jr = (idx === 1 ? 11.5 : 9.2) * scale;
+                    ctx.fillStyle = darkT > 0.5 ? "#0F141E" : "#1E293B";
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, jr + 2.2 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const metalGrad = ctx.createRadialGradient(pt.x - 3 * scale, pt.y - 3 * scale, 1, pt.x, pt.y, jr);
+                    metalGrad.addColorStop(0, "#F8FAFC");
+                    metalGrad.addColorStop(0.55, "#94A3B8");
+                    metalGrad.addColorStop(1, "#334155");
+                    ctx.fillStyle = metalGrad;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, jr, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Brass center pin
+                    ctx.fillStyle = "#D4AF37";
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.4 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // =========================================================================
+            // DESIGN 2: STUDIO MONOPOD MINIMALIST STAND
+            // Single sweeping curved gooseneck/arch monopod rising from an off-center
+            // solid chamfered cylinder base with concentric CNC rings & brass collar
+            // =========================================================================
+            function drawMonopodStand(scale, darkT, sunT, beamT, baseOrigin, upperJoint, pullRatio, swayRatio, r, g, b) {
+                const bx = baseOrigin.x;
+                const by = baseOrigin.y;
+
+                // Subtle Minimalist Rear Cable
+                ctx.save();
+                ctx.strokeStyle = darkT > 0.5 ? "#19202D" : "#64748B";
+                ctx.lineWidth = 2.6 * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(bx - 54 * scale, by - 5 * scale);
+                ctx.quadraticCurveTo(bx - 102 * scale, by + 5 * scale, bx - 148 * scale, by + 5 * scale);
+                ctx.stroke();
+                ctx.restore();
+
+                // Off-Center Solid Chamfered Cylinder Base
+                const cylW = 112 * scale;
+                const cylH = 26 * scale;
+                const cylTopY = by - cylH;
+
+                const cylBodyGrad = ctx.createLinearGradient(bx - cylW * 0.5, cylTopY, bx + cylW * 0.5, by);
+                if (darkT > 0.5) {
+                    cylBodyGrad.addColorStop(0, "#242E40");
+                    cylBodyGrad.addColorStop(0.45, "#161C28");
+                    cylBodyGrad.addColorStop(1, "#0C1018");
+                } else {
+                    cylBodyGrad.addColorStop(0, "#E2E8F0");
+                    cylBodyGrad.addColorStop(0.45, "#94A3B8");
+                    cylBodyGrad.addColorStop(1, "#475569");
+                }
+
+                // Cylinder Side Wall
+                ctx.fillStyle = cylBodyGrad;
+                ctx.beginPath();
+                ctx.moveTo(bx - cylW * 0.5, cylTopY);
+                ctx.lineTo(bx - cylW * 0.5, by - 4 * scale);
+                ctx.ellipse(bx, by - 4 * scale, cylW * 0.5, 11 * scale, 0, Math.PI, 0, true);
+                ctx.lineTo(bx + cylW * 0.5, cylTopY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Cylinder Top Deck with Concentric CNC-Turned Rings
+                const topDeckGrad = ctx.createRadialGradient(bx - 16 * scale, cylTopY - 4 * scale, 4, bx, cylTopY, cylW * 0.55);
+                if (darkT > 0.5) {
+                    topDeckGrad.addColorStop(0, "#334155");
+                    topDeckGrad.addColorStop(1, "#18202E");
+                } else {
+                    topDeckGrad.addColorStop(0, "#FFFFFF");
+                    topDeckGrad.addColorStop(1, "#CBD5E1");
+                }
+                ctx.fillStyle = topDeckGrad;
+                ctx.beginPath();
+                ctx.ellipse(bx, cylTopY, cylW * 0.5, 11 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Concentric CNC Groove Ring
+                ctx.strokeStyle = darkT > 0.5 ? "rgba(255,255,255,0.14)" : "rgba(15,23,42,0.16)";
+                ctx.lineWidth = 1.2 * scale;
+                ctx.beginPath();
+                ctx.ellipse(bx, cylTopY, cylW * 0.38, 8 * scale, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Sweeping Continuous Gooseneck Arch Monopod
+                const archStart = { x: bx - 10 * scale, y: cylTopY };
+                const ctrl1 = {
+                    x: bx - 115 * scale - pullRatio * 12 * scale,
+                    y: by - 135 * scale + pullRatio * 10 * scale
+                };
+                const ctrl2 = {
+                    x: bx - 105 * scale + swayRatio * 8 * scale,
+                    y: upperJoint.y - 52 * scale + pullRatio * 14 * scale
+                };
+
+                // Outer shadow stroke for cylindrical depth
+                ctx.save();
+                ctx.strokeStyle = darkT > 0.5 ? "#121722" : "#334155";
+                ctx.lineWidth = 14.5 * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(archStart.x, archStart.y);
+                ctx.bezierCurveTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, upperJoint.x, upperJoint.y);
+                ctx.stroke();
+
+                // Main brushed titanium arch
+                ctx.strokeStyle = darkT > 0.5 ? "#2E3A4E" : "#64748B";
+                ctx.lineWidth = 11.5 * scale;
+                ctx.beginPath();
+                ctx.moveTo(archStart.x, archStart.y);
+                ctx.bezierCurveTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, upperJoint.x, upperJoint.y);
+                ctx.stroke();
+
+                // Specular highlight spine along the outer curve
+                ctx.strokeStyle = darkT > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.75)";
+                ctx.lineWidth = 2.4 * scale;
+                ctx.beginPath();
+                ctx.moveTo(archStart.x - 3 * scale, archStart.y);
+                ctx.bezierCurveTo(
+                    ctrl1.x - 3 * scale, ctrl1.y - 2 * scale,
+                    ctrl2.x - 2 * scale, ctrl2.y - 3 * scale,
+                    upperJoint.x, upperJoint.y - 3 * scale
+                );
+                ctx.stroke();
+                ctx.restore();
+
+                // Brushed Brass Base Collar & Neck Swivel Collar
+                ctx.fillStyle = "#D4AF37";
+                ctx.beginPath();
+                ctx.ellipse(archStart.x, archStart.y, 11 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const neckGrad = ctx.createRadialGradient(
+                    upperJoint.x - 3 * scale, upperJoint.y - 3 * scale, 1,
+                    upperJoint.x, upperJoint.y, 10 * scale
+                );
+                neckGrad.addColorStop(0, "#FFF3C4");
+                neckGrad.addColorStop(0.55, "#D4AF37");
+                neckGrad.addColorStop(1, "#8A6D1B");
+                ctx.fillStyle = neckGrad;
+                ctx.beginPath();
+                ctx.arc(upperJoint.x, upperJoint.y, 9.5 * scale, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Capacitive AUTO Sensor on Cylinder Front Face
+                drawBaseAutoSensor(bx, by - 11 * scale, scale, darkT, beamT, r, g, b);
+            }
+
+            // =========================================================================
+            // DESIGN 3: PRECISION GIMBAL ARCHITECT STAND
+            // Twin-strut parallel arm, U-shaped CNC titanium gimbal yoke cradling both
+            // sides of the dome, knurled champagne-brass thumbscrews & stepped base
+            // =========================================================================
+            function drawGimbalStand(scale, darkT, sunT, beamT, baseOrigin, lowerJoint, upperJoint, shadeAngle, r, g, b) {
+                const bx = baseOrigin.x;
+                const by = baseOrigin.y;
+
+                // Braided Rear Power Cable
+                ctx.save();
+                ctx.strokeStyle = darkT > 0.5 ? "#1E2533" : "#475569";
+                ctx.lineWidth = 3.2 * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(bx - 56 * scale, by - 6 * scale);
+                ctx.bezierCurveTo(
+                    bx - 95 * scale, by - 4 * scale,
+                    bx - 115 * scale, by + 8 * scale,
+                    bx - 155 * scale, by + 6 * scale
+                );
+                ctx.stroke();
+                ctx.restore();
+
+                const strutMain = darkT > 0.5 ? "#263042" : "#334155";
+                const strutHighlight = darkT > 0.5 ? "#475569" : "#64748B";
+                const brassAccent = "#D4AF37";
+
+                // Twin-Strut Parallel Beams with Cross-Tie Spacers
+                function drawParallelStruts(p1, p2, offset) {
+                    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    const nx = -Math.sin(ang) * offset;
+                    const ny = Math.cos(ang) * offset;
+
+                    ctx.strokeStyle = strutMain;
+                    ctx.lineWidth = 5.6 * scale;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x - nx, p1.y - ny);
+                    ctx.lineTo(p2.x - nx, p2.y - ny);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = strutHighlight;
+                    ctx.lineWidth = 5.6 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x + nx, p1.y + ny);
+                    ctx.lineTo(p2.x + nx, p2.y + ny);
+                    ctx.stroke();
+
+                    // Center brass tension rod + machined cross-spacers
+                    ctx.strokeStyle = brassAccent;
+                    ctx.lineWidth = 1.7 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+
+                    [0.33, 0.67].forEach((t) => {
+                        const mx = lerp(p1.x, p2.x, t);
+                        const my = lerp(p1.y, p2.y, t);
+                        ctx.strokeStyle = darkT > 0.5 ? "#94A3B8" : "#1E293B";
+                        ctx.lineWidth = 2.4 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(mx - nx * 1.15, my - ny * 1.15);
+                        ctx.lineTo(mx + nx * 1.15, my + ny * 1.15);
+                        ctx.stroke();
+                    });
+                }
+
+                const baseJoint = { x: bx, y: by - 16 * scale };
+                drawParallelStruts(baseJoint, lowerJoint, 6.0 * scale);
+                drawParallelStruts(lowerJoint, upperJoint, 5.2 * scale);
+
+                // Stepped Architectural Base
+                const plinthGrad = ctx.createLinearGradient(bx - 70 * scale, by - 14 * scale, bx + 70 * scale, by + 6 * scale);
+                if (darkT > 0.5) {
+                    plinthGrad.addColorStop(0, "#1B2230");
+                    plinthGrad.addColorStop(0.5, "#2B3548");
+                    plinthGrad.addColorStop(1, "#141923");
+                } else {
+                    plinthGrad.addColorStop(0, "#CBD5E1");
+                    plinthGrad.addColorStop(0.45, "#94A3B8");
+                    plinthGrad.addColorStop(1, "#475569");
+                }
+                ctx.fillStyle = plinthGrad;
+                ctx.beginPath();
+                ctx.ellipse(bx, by - 3 * scale, 70 * scale, 15 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = brassAccent;
+                ctx.lineWidth = 2.2 * scale;
+                ctx.beginPath();
+                ctx.ellipse(bx, by - 7 * scale, 64 * scale, 13 * scale, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const collarGrad = ctx.createLinearGradient(bx - 54 * scale, by - 22 * scale, bx + 54 * scale, by - 4 * scale);
+                if (darkT > 0.5) {
+                    collarGrad.addColorStop(0, "#242D3F");
+                    collarGrad.addColorStop(1, "#161C28");
+                } else {
+                    collarGrad.addColorStop(0, "#E2E8F0");
+                    collarGrad.addColorStop(1, "#64748B");
+                }
+                ctx.fillStyle = collarGrad;
+                ctx.beginPath();
+                ctx.ellipse(bx, by - 11 * scale, 54 * scale, 12 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Integrated Capacitive AUTO Status Bar
+                drawBaseAutoSensor(bx, by - 14 * scale, scale, darkT, beamT, r, g, b);
+
+                // Knurled Champagne-Brass Tension Thumbscrews at Base, Elbow & Gimbal
+                [baseJoint, lowerJoint, upperJoint].forEach((pt, idx) => {
+                    const jr = (idx === 1 ? 11.2 : 9.8) * scale;
+
+                    // Outer knurled scalloped teeth
+                    ctx.fillStyle = "#8A6D1B";
+                    const teeth = 12;
+                    for (let t = 0; t < teeth; t++) {
+                        const a = (t / teeth) * Math.PI * 2;
+                        ctx.beginPath();
+                        ctx.arc(pt.x + Math.cos(a) * jr, pt.y + Math.sin(a) * jr, 1.8 * scale, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    const jointGrad = ctx.createRadialGradient(pt.x - 3 * scale, pt.y - 3 * scale, 1, pt.x, pt.y, jr);
+                    jointGrad.addColorStop(0, "#FFF3C4");
+                    jointGrad.addColorStop(0.55, "#D4AF37");
+                    jointGrad.addColorStop(1, "#7C5E10");
+                    ctx.fillStyle = jointGrad;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, jr, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Engraved screw slot
+                    ctx.strokeStyle = "#5C4308";
+                    ctx.lineWidth = 1.6 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(pt.x - jr * 0.55, pt.y - jr * 0.25);
+                    ctx.lineTo(pt.x + jr * 0.55, pt.y + jr * 0.25);
+                    ctx.stroke();
+                });
+
+                // Engraved Degree Scale Arc next to Upper Gimbal Joint
+                ctx.save();
+                ctx.translate(upperJoint.x, upperJoint.y);
+                ctx.strokeStyle = beamT > 0.2
+                    ? `rgba(${r}, ${g}, ${b}, ${0.55 * beamT})`
+                    : (darkT > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.28)");
+                ctx.lineWidth = 1.2 * scale;
+                for (let deg = -30; deg <= 30; deg += 15) {
+                    const rad = (deg * Math.PI) / 180;
+                    const r1 = 16 * scale;
+                    const r2 = (deg === 0 ? 22 : 19.5) * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(-Math.cos(rad) * r1, Math.sin(rad) * r1);
+                    ctx.lineTo(-Math.cos(rad) * r2, Math.sin(rad) * r2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Shared Base Capacitive AUTO Pill Sensor (Hit-Testable across all 3 Stands)
+            function drawBaseAutoSensor(cx, cy, scale, darkT, beamT, r, g, b) {
+                const pillW = 64 * scale;
+                const pillH = 18.5 * scale;
+                const pillX = cx - pillW * 0.5;
+                const pillY = cy - pillH * 0.5;
+                hitAreas.autoPill = { x: cx, y: cy, w: pillW + 18, h: pillH + 16 };
+
+                const isAuto = themeOverride === "auto";
+                ctx.save();
+                ctx.fillStyle = darkT > 0.5 ? "rgba(11, 15, 23, 0.92)" : "rgba(255, 252, 246, 0.95)";
+                ctx.strokeStyle = isAuto
+                    ? (darkT > 0.5 ? `rgba(${r}, ${g}, ${b}, 0.88)` : "#2563EB")
+                    : (darkT > 0.5 ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.22)");
+                ctx.lineWidth = 1.3 * scale;
+
+                ctx.beginPath();
+                ctx.roundRect(pillX, pillY, pillW, pillH, pillH * 0.5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isAuto
+                    ? (darkT > 0.5 ? `rgb(${r}, ${g}, ${b})` : "#2563EB")
+                    : "#64748B";
+                ctx.beginPath();
+                ctx.arc(pillX + 12 * scale, cy, 3.1 * scale, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = darkT > 0.5 ? "#E2E8F0" : "#0F172A";
+                ctx.font = `700 ${Math.round(9.2 * scale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("AUTO", pillX + pillW * 0.58, cy + 0.5 * scale);
+                ctx.restore();
+            }
+
+            // High-Contrast Morning Sky/Wall, Rising Sun Orb & Desk Surface
+            function drawStudioBackdropAndDesk(
+                now, w, h, centerX, deskY, scale,
+                darkT, sunT, sunPos, beamT, r, g, b, baseOrigin, shadeAngle
+            ) {
+                const dayT = 1 - darkT;
+
+                const wallGrad = ctx.createLinearGradient(0, 0, 0, deskY);
+                const topCol = lerpRgb([197, 214, 232], [18, 24, 36], darkT);
+                const midCol = lerpRgb([229, 220, 208], [14, 18, 27], darkT);
+                const horCol = lerpRgb([245, 225, 200], [11, 14, 20], darkT);
+
+                wallGrad.addColorStop(0, `rgb(${topCol[0]}, ${topCol[1]}, ${topCol[2]})`);
+                wallGrad.addColorStop(0.55, `rgb(${midCol[0]}, ${midCol[1]}, ${midCol[2]})`);
+                wallGrad.addColorStop(1, `rgb(${horCol[0]}, ${horCol[1]}, ${horCol[2]})`);
+                ctx.fillStyle = wallGrad;
+                ctx.fillRect(0, 0, w, deskY);
+
+                if (dayT > 0.01) {
+                    const vigGrad = ctx.createRadialGradient(
+                        sunPos.x, sunPos.y, Math.min(w, h) * 0.25,
+                        w * 0.5, h * 0.45, Math.max(w, h) * 0.92
+                    );
+                    vigGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+                    vigGrad.addColorStop(1, `rgba(115, 134, 158, ${0.24 * dayT})`);
+                    ctx.fillStyle = vigGrad;
+                    ctx.fillRect(0, 0, w, deskY);
+                }
+
+                // Radiant Solar Disc & Corona (Light Mode)
+                if (sunT > 0.005) {
+                    ctx.save();
+                    const sunAlpha = Math.min(1, sunT * 1.25);
+                    const pulse = 1 + Math.sin(now * 0.0018) * 0.025;
+
+                    const skyRadius = Math.max(w, h) * 0.68 * pulse;
+                    const skyGrad = ctx.createRadialGradient(sunPos.x, sunPos.y, 12 * scale, sunPos.x, sunPos.y, skyRadius);
+                    skyGrad.addColorStop(0, `rgba(255, 244, 204, ${0.82 * sunAlpha})`);
+                    skyGrad.addColorStop(0.28, `rgba(255, 210, 115, ${0.42 * sunAlpha})`);
+                    skyGrad.addColorStop(0.62, `rgba(255, 190, 95, ${0.14 * sunAlpha})`);
+                    skyGrad.addColorStop(1, "rgba(255, 190, 95, 0)");
+                    ctx.fillStyle = skyGrad;
+                    ctx.fillRect(0, 0, w, deskY);
+
+                    const haloR = 68 * scale * pulse;
+                    const haloGrad = ctx.createRadialGradient(sunPos.x, sunPos.y, haloR * 0.72, sunPos.x, sunPos.y, haloR * 1.22);
+                    haloGrad.addColorStop(0, "rgba(255, 215, 120, 0)");
+                    haloGrad.addColorStop(0.5, `rgba(255, 200, 85, ${0.38 * sunAlpha})`);
+                    haloGrad.addColorStop(1, "rgba(255, 215, 120, 0)");
+                    ctx.fillStyle = haloGrad;
+                    ctx.beginPath();
+                    ctx.arc(sunPos.x, sunPos.y, haloR * 1.22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const coronaR = 48 * scale * pulse;
+                    const coronaGrad = ctx.createRadialGradient(sunPos.x, sunPos.y, 6 * scale, sunPos.x, sunPos.y, coronaR);
+                    coronaGrad.addColorStop(0, `rgba(255, 253, 245, ${0.98 * sunAlpha})`);
+                    coronaGrad.addColorStop(0.42, `rgba(255, 232, 158, ${0.85 * sunAlpha})`);
+                    coronaGrad.addColorStop(0.78, `rgba(255, 184, 48, ${0.38 * sunAlpha})`);
+                    coronaGrad.addColorStop(1, "rgba(255, 184, 48, 0)");
+                    ctx.fillStyle = coronaGrad;
+                    ctx.beginPath();
+                    ctx.arc(sunPos.x, sunPos.y, coronaR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const coreR = 20 * scale;
+                    const coreGrad = ctx.createRadialGradient(
+                        sunPos.x - 3 * scale, sunPos.y - 3 * scale, 1 * scale,
+                        sunPos.x, sunPos.y, coreR
+                    );
+                    coreGrad.addColorStop(0, `rgba(255, 255, 255, ${sunAlpha})`);
+                    coreGrad.addColorStop(0.75, `rgba(255, 251, 230, ${0.98 * sunAlpha})`);
+                    coreGrad.addColorStop(1, `rgba(255, 224, 130, ${0.92 * sunAlpha})`);
+                    ctx.fillStyle = coreGrad;
+                    ctx.beginPath();
+                    ctx.arc(sunPos.x, sunPos.y, coreR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Architectural Desk Plane
+                const deskTop = lerpRgb([224, 214, 200], [16, 20, 29], darkT);
+                const deskBottom = lerpRgb([198, 186, 170], [10, 13, 19], darkT);
+                const deskGrad = ctx.createLinearGradient(0, deskY - 8 * scale, 0, h);
+                deskGrad.addColorStop(0, `rgb(${deskTop[0]}, ${deskTop[1]}, ${deskTop[2]})`);
+                deskGrad.addColorStop(0.5, `rgb(${deskBottom[0]}, ${deskBottom[1]}, ${deskBottom[2]})`);
+                deskGrad.addColorStop(1, `rgb(${deskBottom[0]}, ${deskBottom[1]}, ${deskBottom[2]})`);
+                ctx.fillStyle = deskGrad;
+                ctx.fillRect(0, deskY - 8 * scale, w, h - (deskY - 8 * scale));
+
+                ctx.strokeStyle = darkT > 0.5
+                    ? `rgba(255, 255, 255, ${0.08 * darkT})`
+                    : `rgba(71, 62, 50, ${0.18 * dayT})`;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(0, deskY - 8 * scale);
+                ctx.lineTo(w, deskY - 8 * scale);
+                ctx.stroke();
+
+                // Dynamic Directional Sun Shadow on Desk
+                if (dayT > 0.01) {
+                    ctx.save();
+                    const dx = baseOrigin.x - sunPos.x;
+                    const dy = Math.max(40, baseOrigin.y - sunPos.y);
+                    const lenFactor = lerp(2.2, 1.05, sunT);
+                    const reachX = Math.max(76 * scale, (dx / dy) * 195 * scale * lenFactor);
+                    const reachY = lerp(22, 36, sunT) * scale;
+
+                    const shadowGrad = ctx.createLinearGradient(
+                        baseOrigin.x, deskY,
+                        baseOrigin.x + reachX, deskY + reachY
+                    );
+                    const strength = lerp(0.14, 0.24, sunT) * dayT;
+                    shadowGrad.addColorStop(0, `rgba(30, 35, 45, ${strength})`);
+                    shadowGrad.addColorStop(0.55, `rgba(45, 50, 62, ${strength * 0.45})`);
+                    shadowGrad.addColorStop(1, "rgba(45, 50, 62, 0)");
+
+                    ctx.fillStyle = shadowGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(baseOrigin.x - 56 * scale, deskY + 4 * scale);
+                    ctx.lineTo(baseOrigin.x + 56 * scale, deskY - 2 * scale);
+                    ctx.lineTo(baseOrigin.x + reachX + 44 * scale, deskY + reachY - 8 * scale);
+                    ctx.lineTo(baseOrigin.x + reachX - 36 * scale, deskY + reachY + 18 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    const sunDeskX = baseOrigin.x + reachX * 0.78 + 75 * scale;
+                    const sunPool = ctx.createRadialGradient(
+                        sunDeskX, deskY + 14 * scale, 10 * scale,
+                        sunDeskX, deskY + 14 * scale, 245 * scale
+                    );
+                    sunPool.addColorStop(0, `rgba(255, 245, 210, ${0.65 * sunT * dayT})`);
+                    sunPool.addColorStop(0.55, `rgba(255, 224, 155, ${0.28 * sunT * dayT})`);
+                    sunPool.addColorStop(1, "rgba(255, 224, 155, 0)");
+                    ctx.fillStyle = sunPool;
+                    ctx.beginPath();
+                    ctx.ellipse(sunDeskX, deskY + 14 * scale, 245 * scale, 34 * scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Neon Desk Pool in Dark Mode
+                if (beamT > 0.01) {
+                    const aimShift = (shadeAngle + 0.38) * 190 * scale;
+                    const poolX = centerX + 76 * scale - aimShift;
+                    const poolY = deskY + 12 * scale;
+                    const poolGrad = ctx.createRadialGradient(poolX, poolY, 10 * scale, poolX, poolY, 215 * scale);
+                    poolGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${0.36 * beamT})`);
+                    poolGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${0.13 * beamT})`);
+                    poolGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+                    ctx.fillStyle = poolGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(poolX, poolY, 215 * scale, 34 * scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Contact Ambient Occlusion Under Lamp Base
+                const aoGrad = ctx.createRadialGradient(
+                    baseOrigin.x, deskY + 5 * scale, 8 * scale,
+                    baseOrigin.x, deskY + 5 * scale, 96 * scale
+                );
+                const aoAlpha = lerp(0.28, 0.72, darkT);
+                aoGrad.addColorStop(0, `rgba(0, 0, 0, ${aoAlpha})`);
+                aoGrad.addColorStop(0.6, `rgba(0, 0, 0, ${aoAlpha * 0.35})`);
+                aoGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+                ctx.fillStyle = aoGrad;
+                ctx.beginPath();
+                ctx.ellipse(baseOrigin.x, deskY + 5 * scale, 96 * scale, 18 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Dark Mode Volumetric Neon Light Cone
+            function drawDarkModeNeonCone(now, w, h, centerX, deskY, scale, upperJoint, shadeAngle, beamT, r, g, b) {
+                ctx.save();
+                const leftLocal = { x: 8 * scale, y: 22 * scale };
+                const rightLocal = { x: 86 * scale, y: 20 * scale };
+
+                const tl = {
+                    x: upperJoint.x + Math.cos(shadeAngle) * leftLocal.x - Math.sin(shadeAngle) * leftLocal.y,
+                    y: upperJoint.y + Math.sin(shadeAngle) * leftLocal.x + Math.cos(shadeAngle) * leftLocal.y
+                };
+                const tr = {
+                    x: upperJoint.x + Math.cos(shadeAngle) * rightLocal.x - Math.sin(shadeAngle) * rightLocal.y,
+                    y: upperJoint.y + Math.sin(shadeAngle) * rightLocal.x + Math.cos(shadeAngle) * rightLocal.y
+                };
+
+                const beamNormalAngle = shadeAngle + Math.PI * 0.5;
+                const dropDist = Math.max(120 * scale, (deskY + 14 * scale) - ((tl.y + tr.y) * 0.5));
+                const centerAimX = ((tl.x + tr.x) * 0.5) + Math.cos(beamNormalAngle) * dropDist * 1.15;
+
+                const bl = { x: Math.max(12, centerAimX - 175 * scale), y: deskY + 14 * scale };
+                const br = { x: Math.min(w - 12, centerAimX + 195 * scale), y: deskY + 14 * scale };
+
+                const coneGrad = ctx.createLinearGradient(
+                    (tl.x + tr.x) * 0.5, (tl.y + tr.y) * 0.5,
+                    centerAimX, deskY + 14 * scale
+                );
+                coneGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${0.48 * beamT})`);
+                coneGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${0.19 * beamT})`);
+                coneGrad.addColorStop(0.85, `rgba(${r}, ${g}, ${b}, ${0.05 * beamT})`);
+                coneGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+                ctx.beginPath();
+                ctx.moveTo(tl.x, tl.y);
+                ctx.lineTo(tr.x, tr.y);
+                ctx.lineTo(br.x, br.y);
+                ctx.lineTo(bl.x, bl.y);
+                ctx.closePath();
+
+                ctx.fillStyle = coneGrad;
+                ctx.fill();
+
+                ctx.clip();
+                dustMotes.forEach((m) => {
+                    m.u += m.vx;
+                    m.v += m.vy;
+                    if (m.u < 0) m.u += 1;
+                    if (m.u > 1) m.u -= 1;
+                    if (m.v < 0) m.v += 1;
+
+                    const rowY = lerp(tl.y + 8 * scale, bl.y - 6 * scale, m.v);
+                    const minX = lerp(tl.x, bl.x, m.v);
+                    const maxX = lerp(tr.x, br.x, m.v);
+                    const px = lerp(minX, maxX, m.u);
+
+                    const twinkle = 0.35 + 0.65 * Math.sin(now * 0.0024 + m.phase);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.78 * twinkle * beamT})`;
+                    ctx.beginPath();
+                    ctx.arc(px, rowY, m.r * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            }
+
+            // Centered Flexible Catenary Bezier Beaded Brass Pull Cord
+            function drawFlexiblePullChain(top, ctrl, bottom, scale, darkT, beamT, r, g, b) {
+                ctx.save();
+
+                ctx.fillStyle = "#D4AF37";
+                ctx.beginPath();
+                ctx.arc(top.x, top.y, 3.2 * scale, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = darkT > 0.5 ? "rgba(212, 175, 55, 0.65)" : "rgba(133, 98, 22, 0.78)";
+                ctx.lineWidth = 1.8 * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(top.x, top.y);
+                ctx.quadraticCurveTo(ctrl.x, ctrl.y, bottom.x, bottom.y);
+                ctx.stroke();
+
+                const approxLen = Math.hypot(bottom.x - top.x, bottom.y - top.y);
+                const beadStep = 7.4 * scale;
+                const count = Math.max(4, Math.floor((approxLen - 16 * scale) / beadStep));
+
+                for (let i = 1; i <= count; i++) {
+                    const t = i / (count + 1);
+                    const pt = evalQuadBezier(top, ctrl, bottom, t);
+                    ctx.fillStyle = darkT > 0.5 ? "#E6C252" : "#A1791B";
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 2.25 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const tangentAngle = Math.atan2(bottom.y - ctrl.y, bottom.x - ctrl.x) - Math.PI * 0.5;
+                const fx = bottom.x;
+                const fy = bottom.y;
+                const fr = 9.8 * scale;
+
+                ctx.save();
+                ctx.translate(fx, fy);
+                ctx.rotate(tangentAngle);
+
+                if (beamT > 0.05) {
+                    ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${0.88 * beamT})`;
+                    ctx.shadowBlur = 15 * scale;
+                }
+
+                const finialGrad = ctx.createRadialGradient(-3 * scale, -4 * scale, 1, 0, 0, fr * 1.3);
+                finialGrad.addColorStop(0, "#FFF6D6");
+                finialGrad.addColorStop(0.5, "#D4AF37");
+                finialGrad.addColorStop(1, "#7C5E10");
+                ctx.fillStyle = finialGrad;
+
+                ctx.beginPath();
+                ctx.roundRect(-fr * 0.74, -fr * 1.05, fr * 1.48, fr * 2.1, fr * 0.74);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // Rounded Mid-Century Bell-Dome Lampshade (with optional U-Shaped CNC Gimbal Yoke)
+            function drawRoundedBellDome(pivotX, pivotY, angle, scale, darkT, sunT, beamT, r, g, b, cr, cg, cb, withGimbalYoke) {
+                ctx.save();
+                ctx.translate(pivotX, pivotY);
+                ctx.rotate(angle);
+
+                const dayT = 1 - darkT;
+
+                // 1. Swivel Brass Crown Cap on Top of Dome
+                const crownGrad = ctx.createLinearGradient(28 * scale, -38 * scale, 60 * scale, -22 * scale);
+                crownGrad.addColorStop(0, "#FFF0B8");
+                crownGrad.addColorStop(0.5, "#D4AF37");
+                crownGrad.addColorStop(1, "#8A6D1B");
+                ctx.fillStyle = crownGrad;
+                ctx.beginPath();
+                ctx.roundRect(32 * scale, -37 * scale, 26 * scale, 14 * scale, 7 * scale);
+                ctx.fill();
+
+                // 2. Outer Neon Rim Aura (Dark Mode)
+                if (beamT > 0.01) {
+                    ctx.save();
+                    ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${0.95 * beamT})`;
+                    ctx.shadowBlur = 22 * scale;
+                    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.86 * beamT})`;
+                    ctx.lineWidth = 4.5 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(4 * scale, 20 * scale);
+                    ctx.bezierCurveTo(
+                        4 * scale, -16 * scale,
+                        24 * scale, -30 * scale,
+                        46 * scale, -30 * scale
+                    );
+                    ctx.bezierCurveTo(
+                        68 * scale, -30 * scale,
+                        88 * scale, -16 * scale,
+                        88 * scale, 20 * scale
+                    );
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 3. Sculpted Rounded Bell-Dome Body
+                const domeGrad = ctx.createLinearGradient(6 * scale, -26 * scale, 86 * scale, 22 * scale);
+                if (darkT > 0.5) {
+                    domeGrad.addColorStop(0, "#242D3E");
+                    domeGrad.addColorStop(0.55, "#151B26");
+                    domeGrad.addColorStop(1, "#0D1118");
+                } else {
+                    domeGrad.addColorStop(0, "#F8FAFC");
+                    domeGrad.addColorStop(0.42, "#94A3B8");
+                    domeGrad.addColorStop(1, "#334155");
+                }
+
+                ctx.fillStyle = domeGrad;
+                ctx.beginPath();
+                ctx.moveTo(3 * scale, 20 * scale);
+                ctx.bezierCurveTo(
+                    3 * scale, -16 * scale,
+                    23 * scale, -30 * scale,
+                    46 * scale, -30 * scale
+                );
+                ctx.bezierCurveTo(
+                    69 * scale, -30 * scale,
+                    89 * scale, -16 * scale,
+                    89 * scale, 20 * scale
+                );
+                ctx.quadraticCurveTo(46 * scale, 28 * scale, 3 * scale, 20 * scale);
+                ctx.closePath();
+                ctx.fill();
+
+                // 4. Solar Rim & Specular Highlight on Upper Curve
+                ctx.save();
+                const solarBoost = dayT * sunT;
+                ctx.strokeStyle = darkT > 0.5
+                    ? "rgba(255, 255, 255, 0.15)"
+                    : `rgba(255, 248, 220, ${0.5 + 0.48 * solarBoost})`;
+                ctx.lineWidth = (darkT > 0.5 ? 2.5 : 3.8) * scale;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(7 * scale, 13 * scale);
+                ctx.bezierCurveTo(
+                    9 * scale, -12 * scale,
+                    25 * scale, -25 * scale,
+                    46 * scale, -26 * scale
+                );
+                ctx.stroke();
+                ctx.restore();
+
+                // 5. Recessed Diffuser Aperture & Bulb
+                ctx.fillStyle = darkT > 0.5 ? "#0E131D" : "#1E293B";
+                ctx.beginPath();
+                ctx.ellipse(46 * scale, 21 * scale, 42 * scale, 8.5 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (beamT > 0.01) {
+                    const bulbGrad = ctx.createRadialGradient(
+                        46 * scale, 21 * scale, 3 * scale,
+                        46 * scale, 21 * scale, 42 * scale
+                    );
+                    bulbGrad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${beamT})`);
+                    bulbGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${0.92 * beamT})`);
+                    bulbGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${0.25 * beamT})`);
+                    ctx.fillStyle = bulbGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(46 * scale, 21 * scale, 41 * scale, 8 * scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = "#64748B";
+                    ctx.beginPath();
+                    ctx.ellipse(46 * scale, 21 * scale, 39 * scale, 7 * scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 6. Design 3 U-Shaped CNC Titanium Gimbal Yoke cradling the side of the dome
+                if (withGimbalYoke) {
+                    ctx.save();
+                    ctx.strokeStyle = darkT > 0.5 ? "#94A3B8" : "#475569";
+                    ctx.lineWidth = 4.6 * scale;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(18 * scale, -36 * scale, 46 * scale, -36 * scale);
+                    ctx.stroke();
+
+                    // Side gimbal pivot bearing
+                    ctx.fillStyle = "#D4AF37";
+                    ctx.beginPath();
+                    ctx.arc(46 * scale, -4 * scale, 5.2 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#1E293B";
+                    ctx.lineWidth = 1.4 * scale;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            // High-Contrast Volumetric Golden-Amber Sun Rays (Light Mode)
+            function drawFullAreaSunRays(now, w, h, scale, sunT, sunPos) {
+                ctx.save();
+                const diagLen = Math.hypot(w, h) * 1.32;
+                const alphaMaster = Math.min(1, sunT * 1.18);
+
+                const rays = [
+                    { angle: -0.42, spread: 0.14, strength: 0.24, speed: 0.0005, phase: 0.2 },
+                    { angle: -0.16, spread: 0.18, strength: 0.30, speed: 0.0004, phase: 1.1 },
+                    { angle: 0.10,  spread: 0.22, strength: 0.36, speed: 0.0006, phase: 2.0 },
+                    { angle: 0.36,  spread: 0.25, strength: 0.42, speed: 0.00045, phase: 2.8 },
+                    { angle: 0.62,  spread: 0.23, strength: 0.38, speed: 0.00055, phase: 3.7 },
+                    { angle: 0.88,  spread: 0.21, strength: 0.34, speed: 0.0004, phase: 4.5 },
+                    { angle: 1.15,  spread: 0.19, strength: 0.28, speed: 0.0005, phase: 5.3 },
+                    { angle: 1.44,  spread: 0.17, strength: 0.22, speed: 0.00035, phase: 6.0 },
+                    { angle: 1.72,  spread: 0.15, strength: 0.18, speed: 0.00045, phase: 0.8 }
+                ];
+
+                rays.forEach((ray) => {
+                    const sway = Math.sin(now * ray.speed + ray.phase) * 0.024;
+                    const shimmer = 0.84 + 0.16 * Math.sin(now * (ray.speed * 2.1) + ray.phase);
+                    const a1 = ray.angle + sway - ray.spread * 0.5;
+                    const a2 = ray.angle + sway + ray.spread * 0.5;
+                    const mid = (a1 + a2) * 0.5;
+
+                    const endX = sunPos.x + Math.cos(mid) * diagLen;
+                    const endY = sunPos.y + Math.sin(mid) * diagLen;
+
+                    const rayGrad = ctx.createLinearGradient(sunPos.x, sunPos.y, endX, endY);
+                    const peak = ray.strength * shimmer * alphaMaster;
+                    rayGrad.addColorStop(0, `rgba(255, 245, 200, ${peak * 1.15})`);
+                    rayGrad.addColorStop(0.32, `rgba(255, 204, 82, ${peak * 0.78})`);
+                    rayGrad.addColorStop(0.70, `rgba(255, 180, 50, ${peak * 0.34})`);
+                    rayGrad.addColorStop(1, "rgba(255, 180, 50, 0)");
+
+                    ctx.fillStyle = rayGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(sunPos.x, sunPos.y);
+                    ctx.lineTo(sunPos.x + Math.cos(a1) * diagLen, sunPos.y + Math.sin(a1) * diagLen);
+                    ctx.lineTo(sunPos.x + Math.cos(a2) * diagLen, sunPos.y + Math.sin(a2) * diagLen);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+
+                dustMotes.forEach((m, idx) => {
+                    if (idx % 2 !== 0) return;
+                    m.u += m.vx;
+                    m.v += m.vy;
+                    if (m.u < 0.03) m.u = 0.97;
+                    if (m.u > 0.97) m.u = 0.03;
+                    if (m.v < 0.04) m.v = 0.92;
+
+                    const px = m.u * w;
+                    const py = m.v * h;
+                    const twinkle = 0.4 + 0.6 * Math.sin(now * 0.002 + m.phase);
+                    ctx.fillStyle = `rgba(255, 232, 148, ${0.88 * twinkle * alphaMaster})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, m.r * 0.95 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            }
+
+            // Unified Pointer Interactions
+            function getCanvasPoint(e) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+            }
+
+            function isNearPullCord(pt) {
+                const dBead = Math.hypot(pt.x - hitAreas.bead.x, pt.y - hitAreas.bead.y);
+                if (dBead <= hitAreas.bead.r) return true;
+                const dCurve = distToQuadraticBezier(
+                    pt.x, pt.y,
+                    hitAreas.cordTop, hitAreas.cordCtrl, hitAreas.cordBottom
+                );
+                return dCurve <= 24;
+            }
+
+            function isNearShade(pt) {
+                return Math.hypot(pt.x - hitAreas.shade.x, pt.y - hitAreas.shade.y) <= hitAreas.shade.r;
+            }
+
+            canvas.addEventListener("pointerdown", (e) => {
+                const pt = getCanvasPoint(e);
+                pointerDownPos = pt;
+
+                if (isNearPullCord(pt)) {
+                    dragMode = "cord";
+                    dragStartPt = pt;
+                    dragStartPullY = pullY;
+                    dragStartSwayX = swayX;
+                    toggledOnCurrentDrag = false;
+                    lastBeadStep = Math.max(0, Math.floor(pullY / 22));
+                    pullVelY = 0;
+                    swayVelX = 0;
+                    canvas.setPointerCapture(e.pointerId);
+                } else if (isNearShade(pt)) {
+                    dragMode = "shade";
+                    dragStartPt = pt;
+                    dragStartShadeAngle = baseShadeAngle;
+                    lastShadeDetent = Math.round(baseShadeAngle / 0.13);
+                    shadeAngleVel = 0;
+                    canvas.setPointerCapture(e.pointerId);
+                }
+            });
+
+            canvas.addEventListener("pointermove", (e) => {
+                const pt = getCanvasPoint(e);
+
+                if (dragMode === "cord") {
+                    const dy = pt.y - dragStartPt.y;
+                    const dx = pt.x - dragStartPt.x;
+                    pullY = Math.max(-14, Math.min(MAX_PULL_Y, dragStartPullY + dy));
+                    swayX = Math.max(-MAX_SWAY_X, Math.min(MAX_SWAY_X, dragStartSwayX + dx));
+
+                    const beadStep = Math.max(0, Math.floor(pullY / 22));
+                    if (beadStep !== lastBeadStep && pullY < PULL_THRESHOLD) {
+                        lastBeadStep = beadStep;
+                        triggerHaptic(8, 0.9, "bead");
+                    }
+
+                    if (pullY >= PULL_THRESHOLD && !toggledOnCurrentDrag) {
+                        toggledOnCurrentDrag = true;
+                        toggleByPullCord();
+                    }
+                    return;
+                }
+
+                if (dragMode === "shade") {
+                    const dy = pt.y - dragStartPt.y;
+                    const dx = pt.x - dragStartPt.x;
+                    const nextAngle = Math.max(
+                        MIN_SHADE_ANGLE,
+                        Math.min(MAX_SHADE_ANGLE, dragStartShadeAngle + dy * 0.0045 - dx * 0.0025)
+                    );
+                    shadeAngleVel = (nextAngle - baseShadeAngle) * 18;
+                    baseShadeAngle = nextAngle;
+
+                    const detentStep = Math.round(baseShadeAngle / 0.13);
+                    if (detentStep !== lastShadeDetent) {
+                        lastShadeDetent = detentStep;
+                        triggerHaptic(6, 0.75, "detent");
+                    }
+
+                    swayVelX += (dx * 0.08);
+                    return;
+                }
+
+                const overCord = isNearPullCord(pt);
+                const overShade = isNearShade(pt);
+                const overAuto = Math.abs(pt.x - hitAreas.autoPill.x) <= hitAreas.autoPill.w * 0.5 &&
+                                 Math.abs(pt.y - hitAreas.autoPill.y) <= hitAreas.autoPill.h * 0.5;
+                canvas.style.cursor = (overCord || overShade || overAuto) ? "grab" : "default";
+            });
+
+            function finishPointer(e) {
+                const pt = getCanvasPoint(e);
+                const movedDist = Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y);
+
+                if (dragMode === "cord") {
+                    dragMode = "none";
+                    if (movedDist < 10 && !toggledOnCurrentDrag) {
+                        pullY = PULL_THRESHOLD + 8;
+                        pullVelY = 110;
+                        toggleByPullCord();
+                    }
+                    return;
+                }
+
+                if (dragMode === "shade") {
+                    dragMode = "none";
+                    if (movedDist < 10 && isDarkMode) {
+                        colorIndex = (colorIndex + 1) % NEON_PALETTES.length;
+                        triggerHaptic(10, 1.4, null);
+                        playMechanicalClick(true);
+                        syncUI();
+                    }
+                    return;
+                }
+
+                if (movedDist < 12) {
+                    const inAuto = Math.abs(pt.x - hitAreas.autoPill.x) <= hitAreas.autoPill.w * 0.5 &&
+                                   Math.abs(pt.y - hitAreas.autoPill.y) <= hitAreas.autoPill.h * 0.5;
+                    if (inAuto) {
+                        themeOverride = themeOverride === "auto"
+                            ? (isDarkMode ? "dark" : "light")
+                            : "auto";
+                        triggerHaptic(10, 1.4, null);
+                        resolveTheme(true);
+                    }
+                }
+            }
+
+            canvas.addEventListener("pointerup", finishPointer);
+            canvas.addEventListener("pointercancel", finishPointer);
+
+            // Top Bar Controls
+            standBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const nextStand = btn.dataset.stand;
+                    if (nextStand && nextStand !== activeStand) {
+                        activeStand = nextStand;
+                        standSwitchPulse = 1.0;
+                        swayVelX += 26;
+                        triggerHaptic(12, 1.8, "bead");
+                        syncUI();
+                    }
+                });
+            });
+
+            swatchBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    colorIndex = Number(btn.dataset.idx) || 0;
+                    triggerHaptic(10, 1.3, null);
+                    if (!isDarkMode) {
+                        themeOverride = "dark";
+                        resolveTheme(true);
+                    } else {
+                        playMechanicalClick(true);
+                        syncUI();
+                    }
+                });
+            });
+
+            btnLight.addEventListener("click", () => {
+                themeOverride = "light";
+                triggerHaptic(10, 1.3, null);
+                resolveTheme(true);
+            });
+
+            btnDark.addEventListener("click", () => {
+                themeOverride = "dark";
+                triggerHaptic(10, 1.3, null);
+                resolveTheme(true);
+            });
+
+            btnAuto.addEventListener("click", () => {
+                themeOverride = "auto";
+                triggerHaptic(10, 1.3, null);
+                resolveTheme(true);
+            });
+
+            hapticToggleBtn.addEventListener("click", () => {
+                hapticsEnabled = !hapticsEnabled;
+                hapticToggleBtn.classList.toggle("off", !hapticsEnabled);
+                hapticLabel.textContent = hapticsEnabled ? "Haptics On" : "Haptics Off";
+                if (hapticsEnabled) {
+                    triggerHaptic(12, 1.6, "bead");
+                }
+            });
+
+            // OS System Theme Sync
+            if (window.matchMedia) {
+                const mq = window.matchMedia("(prefers-color-scheme: dark)");
+                const onSystemChange = (ev) => {
+                    systemPrefersDark = ev.matches;
+                    if (themeOverride === "auto") {
+                        resolveTheme(false);
+                    }
+                };
+                if (mq.addEventListener) {
+                    mq.addEventListener("change", onSystemChange);
+                } else if (mq.addListener) {
+                    mq.addListener(onSystemChange);
+                }
+            }
+
+            // Kotlin Code Modal Handlers
+            openCodeBtn.addEventListener("click", () => {
+                codeModal.classList.add("open");
+            });
+
+            closeCodeBtn.addEventListener("click", () => {
+                codeModal.classList.remove("open");
+            });
+
+            codeModal.addEventListener("click", (e) => {
+                if (e.target === codeModal) {
+                    codeModal.classList.remove("open");
+                }
+            });
+
+            copyCodeBtn.addEventListener("click", () => {
+                const text = kotlinSnippet.textContent || "";
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand("copy");
+                    copyCodeBtn.textContent = "Copied!";
+                    setTimeout(() => {
+                        copyCodeBtn.textContent = "Copy Kotlin";
+                    }, 1800);
+                } catch (_) {
+                    copyCodeBtn.textContent = "Select & Copy";
+                }
+                document.body.removeChild(textarea);
+            });
+
+            // Synchronous Init & ResizeObservers
+            function init() {
+                resizeCanvas();
+                syncUI();
+                requestAnimationFrame(render);
+            }
+
+            window.addEventListener("resize", resizeCanvas);
+            if (typeof ResizeObserver !== "undefined") {
+                const ro = new ResizeObserver(() => resizeCanvas());
+                ro.observe(document.getElementById("app-shell"));
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
