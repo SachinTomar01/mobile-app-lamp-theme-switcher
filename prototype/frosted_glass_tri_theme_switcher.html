@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3-Stop Frosted Glass Theme Switcher</title>
+<style>
+  :root {
+    --bg-a: #9ec4ff;
+    --bg-b: #bad7ff;
+    --track-bg: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.14) 100%);
+    --track-border: rgba(255,255,255,0.68);
+    --track-shadow: 0 22px 44px -14px rgba(24, 62, 128, 0.24), inset 0 1.5px 1px rgba(255,255,255,0.85);
+    --lens-bg: radial-gradient(125% 125% at 28% 22%, rgba(255,255,255,0.56) 0%, rgba(255,255,255,0.18) 100%);
+    --lens-border: rgba(255,255,255,0.88);
+    --gear-color: #1e293b;
+    --moon-color: #eef4ff;
+    --ink: #0f172a;
+    --ink-sub: #334155;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.is-dark {
+    --bg-a: #0a1120;
+    --bg-b: #13203b;
+    --track-bg: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%);
+    --track-border: rgba(255,255,255,0.22);
+    --track-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255,255,255,0.24);
+    --lens-bg: radial-gradient(125% 125% at 28% 22%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.07) 100%);
+    --lens-border: rgba(255,255,255,0.36);
+    --gear-color: #f8fafc;
+    --moon-color: #ffffff;
+    --ink: #f8fafc;
+    --ink-sub: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 50% 35%, var(--bg-b) 0%, var(--bg-a) 100%);
+    color: var(--ink);
+    transition: background 320ms var(--ease), color 320ms var(--ease);
+  }
+  .pill-track {
+    position: relative;
+    width: 390px;
+    height: 124px;
+    border-radius: 999px;
+    background: var(--track-bg);
+    border: 1.5px solid var(--track-border);
+    box-shadow: var(--track-shadow);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .lens-thumb {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: var(--lens-bg);
+    border: 1.5px solid var(--lens-border);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16), inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translate3d(133px, 0, 0);
+    transition: transform 280ms var(--ease);
+    pointer-events: none;
+  }
+  .pill-track.is-dragging .lens-thumb { transition: none; }
+  .icon-row {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    justify-items: center;
+  }
+  .stop-btn {
+    width: 108px;
+    height: 108px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .stop-btn svg {
+    width: 46px;
+    height: 46px;
+    opacity: 0.78;
+    transform: scale(0.92);
+    transition: transform 280ms var(--ease), opacity 280ms var(--ease);
+  }
+  .stop-btn.active svg { opacity: 1; transform: scale(1); }
+  .stop-btn[data-mode="system"].active svg { transform: scale(1) rotate(18deg); }
+  .status-bar { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; color: var(--ink-sub); }
+  .os-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--track-border);
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="pill-track" id="pillTrack" role="radiogroup" aria-label="Theme mode">
+    <div class="lens-thumb" id="lensThumb"></div>
+    <div class="icon-row">
+      <button class="stop-btn" type="button" data-mode="light" data-index="0" aria-label="Light Mode">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="10.5" fill="#FFC107"/>
+          <g stroke="#FFC107" stroke-width="3.4" stroke-linecap="round">
+            <line x1="24" y1="4.5" x2="24" y2="8.8"/><line x1="24" y1="39.2" x2="24" y2="43.5"/>
+            <line x1="4.5" y1="24" x2="8.8" y2="24"/><line x1="39.2" y1="24" x2="43.5" y2="24"/>
+            <line x1="10.2" y1="10.2" x2="13.3" y2="13.3"/><line x1="34.7" y1="34.7" x2="37.8" y2="37.8"/>
+            <line x1="37.8" y1="10.2" x2="34.7" y2="13.3"/><line x1="13.3" y1="34.7" x2="10.2" y2="37.8"/>
+          </g>
+        </svg>
+      </button>
+      <button class="stop-btn active" type="button" data-mode="system" data-index="1" aria-label="System Theme">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path fill="var(--gear-color)" fill-rule="evenodd" clip-rule="evenodd" d="M21.2 5.5C21.2 4.67 21.87 4 22.7 4H25.3C26.13 4 26.8 4.67 26.8 5.5V8.16C28.08 8.48 29.3 8.99 30.42 9.66L32.3 7.78C32.89 7.19 33.84 7.19 34.42 7.78L36.26 9.62C36.85 10.21 36.85 11.16 36.26 11.74L34.38 13.62C35.05 14.74 35.56 15.96 35.88 17.24H38.5C39.33 17.24 40 17.91 40 18.74V21.34C40 22.17 39.33 22.84 38.5 22.84H35.88C35.56 24.12 35.05 25.34 34.38 26.46L36.26 28.34C36.85 28.93 36.85 29.88 36.26 30.46L34.42 32.3C33.83 32.89 32.88 32.89 32.3 32.3L30.42 30.42C29.3 31.09 28.08 31.6 26.8 31.92V34.5C26.8 35.33 26.13 36 25.3 36H22.7C21.87 36 21.2 35.33 21.2 34.5V31.92C19.92 31.6 18.7 31.09 17.58 30.42L15.7 32.3C15.11 32.89 14.16 32.89 13.58 32.3L11.74 30.46C11.15 29.87 11.15 28.92 11.74 28.34L13.62 26.46C12.95 25.34 12.44 24.12 12.12 22.84H9.5C8.67 22.84 8 22.17 8 21.34V18.74C8 17.91 8.67 17.24 9.5 17.24H12.12C12.44 15.96 12.95 14.74 13.62 13.62L11.74 11.74C11.15 11.15 11.15 10.2 11.74 9.62L13.58 7.78C14.17 7.19 15.12 7.19 15.7 7.78L17.58 9.66C18.7 8.99 19.92 8.48 21.2 8.16V5.5ZM24 25.5C27.04 25.5 29.5 23.04 29.5 20C29.5 16.96 27.04 14.5 24 14.5C20.96 14.5 18.5 16.96 18.5 20C18.5 23.04 20.96 25.5 24 25.5Z" transform="translate(0, 4)"/>
+        </svg>
+      </button>
+      <button class="stop-btn" type="button" data-mode="dark" data-index="2" aria-label="Dark Mode">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M35.8 29.9C33.9 30.7 31.8 31.1 29.6 31.1C21.1 31.1 14.2 24.2 14.2 15.7C14.2 13.3 14.8 11 15.8 9C10.5 11.3 6.8 16.6 6.8 22.8C6.8 31.1 13.5 37.8 21.8 37.8C28.2 37.8 33.7 33.8 35.8 29.9Z" fill="var(--moon-color)"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="status-bar">
+    <span id="statusLabel">System Theme · Light</span>
+    <button class="os-btn" id="osToggleBtn" type="button">Simulate OS: Light</button>
+  </div>
+<script>
+  const STOPS = [0, 133, 266];
+  const MODES = ['light', 'system', 'dark'];
+  let mode = 'system';
+  let osDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const track = document.getElementById('pillTrack');
+  const lens = document.getElementById('lensThumb');
+  const btns = [...document.querySelectorAll('.stop-btn')];
+  const statusLabel = document.getElementById('statusLabel');
+  const osToggleBtn = document.getElementById('osToggleBtn');
+
+  function render() {
+    const idx = MODES.indexOf(mode);
+    const effectiveDark = mode === 'dark' || (mode === 'system' && osDark);
+    document.body.classList.toggle('is-dark', effectiveDark);
+    lens.style.transform = `translate3d(${STOPS[idx]}px, 0, 0)`;
+    btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    statusLabel.textContent = mode === 'system'
+      ? `System Theme · ${effectiveDark ? 'Dark' : 'Light'}`
+      : (mode === 'dark' ? 'Dark Mode' : 'Light Mode');
+    osToggleBtn.textContent = `Simulate OS: ${osDark ? 'Dark' : 'Light'}`;
+  }
+
+  function setMode(next) {
+    if (next !== mode && navigator.vibrate) navigator.vibrate(10);
+    mode = next;
+    render();
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  osToggleBtn.addEventListener('click', () => { osDark = !osDark; render(); });
+
+  let dragging = false, startX = 0, baseX = 133, lastIdx = 1;
+  track.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    startX = e.clientX;
+    baseX = STOPS[MODES.indexOf(mode)];
+    lastIdx = MODES.indexOf(mode);
+    track.classList.add('is-dragging');
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const x = Math.max(0, Math.min(266, baseX + (e.clientX - startX)));
+    lens.style.transform = `translate3d(${x}px, 0, 0)`;
+    const nearest = STOPS.reduce((best, pos, i) => Math.abs(x - pos) < Math.abs(x - STOPS[best]) ? i : best, 0);
+    if (nearest !== lastIdx) {
+      lastIdx = nearest;
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+  });
+  track.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('is-dragging');
+    if (Math.abs(e.clientX - startX) > 6) setMode(MODES[lastIdx]);
+    else render();
+  });
+  render();
+</script>
+</body>
+</html>

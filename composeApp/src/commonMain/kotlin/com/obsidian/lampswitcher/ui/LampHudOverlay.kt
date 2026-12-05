@@ -54,6 +54,8 @@ import com.obsidian.lampswitcher.theme.LocalObsidianColors
 @Composable
 fun LampHudOverlay(
     state: LampThemeStateHolder,
+    activeScreen: AppScreen,
+    onSelectScreen: (AppScreen) -> Unit,
     onSelectStand: (LampStandArchitecture) -> Unit,
     onSelectNeonPalette: (NeonPalette) -> Unit,
     onSelectThemeOverride: (ThemeOverride) -> Unit,
@@ -77,16 +79,16 @@ fun LampHudOverlay(
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // TOP HUD: Status + Controls + Centered 3-Stand Selector
+        // TOP HUD: Status + Screen Switcher + Controls + Centered 3-Stand Selector
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            FlowRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 // Status Pill
                 Row(
@@ -115,7 +117,19 @@ fun LampHudOverlay(
                     )
                 }
 
-                // Right Controls Cluster
+                ScreenSwitcherPill(
+                    activeScreen = activeScreen,
+                    isDarkMode = state.isDarkMode,
+                    onSelectScreen = onSelectScreen
+                )
+            }
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Controls Cluster
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)

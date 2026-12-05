@@ -20,6 +20,8 @@ import com.obsidian.lampswitcher.theme.ObsidianTheme
 @Composable
 fun LampSwitcherScreen(
     state: LampThemeStateHolder = rememberLampThemeState(),
+    activeScreen: AppScreen = AppScreen.LAMP,
+    onSelectScreen: (AppScreen) -> Unit = {},
     onDarkModeChanged: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -88,6 +90,8 @@ fun LampSwitcherScreen(
 
             LampHudOverlay(
                 state = state,
+                activeScreen = activeScreen,
+                onSelectScreen = onSelectScreen,
                 onSelectStand = { stand ->
                     if (state.selectStand(stand)) {
                         engine.triggerStandSwitchImpulse()

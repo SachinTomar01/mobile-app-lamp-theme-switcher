@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		389136D375EA5ADBA2CF2B40 /* LampSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1063290CBD46FCAF9824424D /* LampSwitcherView.swift */; };
+		4E33EE0BCE132E6CF605384C /* GlassTriThemeSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7329A53A8717C80DEEC63077 /* GlassTriThemeSwitcher.swift */; };
 		5B80D82DDCD4DF38FAD5EB57 /* LampThemeSwitcherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E12156399D230E39487D393 /* LampThemeSwitcherApp.swift */; };
 		66353FEC1336A7F9E8663FAF /* LampPhysicsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36BD78547C7DE65D12F42D /* LampPhysicsEngine.swift */; };
 		D3047FCF969A045F7AF7A2A1 /* PlatformMotionSensor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86FBCD3F11D84C43B505662 /* PlatformMotionSensor.swift */; };
+		DFDE6CDEBBBCCFE8B4164F85 /* GlassTriThemeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADD04B1BE81EC663773B7F9 /* GlassTriThemeScreen.swift */; };
 		E2A19EA716C2AC45BF47ADBD /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1317068C7BEDE1DD207F6EFD /* ThemeManager.swift */; };
 		ED4B671E085DDF12D6AD7481 /* ObsidianTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1F226245E33EECBFA99BC7 /* ObsidianTheme.swift */; };
 /* End PBXBuildFile section */
@@ -19,7 +21,9 @@
 		1063290CBD46FCAF9824424D /* LampSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampSwitcherView.swift; sourceTree = "<group>"; };
 		1317068C7BEDE1DD207F6EFD /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		5E12156399D230E39487D393 /* LampThemeSwitcherApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampThemeSwitcherApp.swift; sourceTree = "<group>"; };
+		7329A53A8717C80DEEC63077 /* GlassTriThemeSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassTriThemeSwitcher.swift; sourceTree = "<group>"; };
 		825DB39B853E9810E1AF21E8 /* LampThemeSwitcher.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LampThemeSwitcher.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AADD04B1BE81EC663773B7F9 /* GlassTriThemeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassTriThemeScreen.swift; sourceTree = "<group>"; };
 		BC36BD78547C7DE65D12F42D /* LampPhysicsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampPhysicsEngine.swift; sourceTree = "<group>"; };
 		DA1F226245E33EECBFA99BC7 /* ObsidianTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianTheme.swift; sourceTree = "<group>"; };
 		EEC9D1177A7E0776E28BC761 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -30,6 +34,8 @@
 		60AEE94CD6463D32DFDADE75 /* LampThemeSwitcher */ = {
 			isa = PBXGroup;
 			children = (
+				AADD04B1BE81EC663773B7F9 /* GlassTriThemeScreen.swift */,
+				7329A53A8717C80DEEC63077 /* GlassTriThemeSwitcher.swift */,
 				EEC9D1177A7E0776E28BC761 /* Info.plist */,
 				BC36BD78547C7DE65D12F42D /* LampPhysicsEngine.swift */,
 				1063290CBD46FCAF9824424D /* LampSwitcherView.swift */,
@@ -115,6 +121,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DFDE6CDEBBBCCFE8B4164F85 /* GlassTriThemeScreen.swift in Sources */,
+				4E33EE0BCE132E6CF605384C /* GlassTriThemeSwitcher.swift in Sources */,
 				66353FEC1336A7F9E8663FAF /* LampPhysicsEngine.swift in Sources */,
 				389136D375EA5ADBA2CF2B40 /* LampSwitcherView.swift in Sources */,
 				5B80D82DDCD4DF38FAD5EB57 /* LampThemeSwitcherApp.swift in Sources */,

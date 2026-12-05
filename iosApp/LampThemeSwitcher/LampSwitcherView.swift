@@ -3,10 +3,18 @@ import SwiftUI
 struct LampSwitcherView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Bindable var themeManager: ThemeManager
+    var activeScreen: AppScreen = .lamp
+    var onSelectScreen: (AppScreen) -> Void = { _ in }
     @State private var coordinator: LampViewCoordinator
 
-    init(themeManager: ThemeManager) {
+    init(
+        themeManager: ThemeManager,
+        activeScreen: AppScreen = .lamp,
+        onSelectScreen: @escaping (AppScreen) -> Void = { _ in }
+    ) {
         self.themeManager = themeManager
+        self.activeScreen = activeScreen
+        self.onSelectScreen = onSelectScreen
         _coordinator = State(initialValue: LampViewCoordinator(themeManager: themeManager))
     }
 
@@ -180,6 +188,8 @@ struct LampSwitcherView: View {
 
             LampHudOverlayView(
                 themeManager: themeManager,
+                activeScreen: activeScreen,
+                onSelectScreen: onSelectScreen,
                 onSelectStand: { stand in
                     if themeManager.selectStand(stand) {
                         coordinator.engine.triggerStandSwitchImpulse()
@@ -264,6 +274,8 @@ final class LampViewCoordinator: LampInteractionHandler {
 private struct LampHudOverlayView: View {
     @Environment(\.obsidianColors) private var colors
     let themeManager: ThemeManager
+    let activeScreen: AppScreen
+    let onSelectScreen: (AppScreen) -> Void
     let onSelectStand: (LampStandArchitecture) -> Void
     let onSelectPalette: (NeonPalette) -> Void
     let onSelectOverride: (ThemeOverride) -> Void
@@ -275,17 +287,17 @@ private struct LampHudOverlayView: View {
         VStack(spacing: 0) {
             // Top HUD
             VStack(spacing: 8) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        statusPill
-                        Spacer(minLength: 4)
-                        rightControls
-                    }
-                    VStack(spacing: 8) {
-                        statusPill
-                        rightControls
-                    }
+                HStack(spacing: 8) {
+                    statusPill
+                    Spacer(minLength: 4)
+                    ScreenSwitcherPill(
+                        activeScreen: activeScreen,
+                        isDarkMode: themeManager.isDarkMode,
+                        onSelectScreen: onSelectScreen
+                    )
                 }
+
+                rightControls
 
                 standSelectorBar
             }
